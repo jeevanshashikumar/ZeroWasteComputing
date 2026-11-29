@@ -1,0 +1,5 @@
+strategy,job,priority,input,queue_wait_seconds,duration_seconds,total_turnaround_seconds,cache_hit,output_checksum
+PRIORITY,job_B,3,40,3.2e-05,0.118866,0.118898,False,112d22d2a9b6
+PRIORITY,job_C,2,30,0.11913,0.081702,0.200832,False,34946b782bb0
+PRIORITY,job_D_repeat,2,25,0.20091,0.031177,0.232087,False,85589f6ea008
+PRIORITY,job_A,1,25,0.232147,0.022997,0.255144,False,85589f6ea008
