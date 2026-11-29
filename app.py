@@ -122,7 +122,26 @@ warm_up_history()
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    try:
+        return render_template("index.html")
+    except Exception as e:
+        candidates = [
+            os.path.join(BASE_DIR, "templates", "index.html"),
+            os.path.join(BASE_DIR, "api", "templates", "index.html"),
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "index.html"),
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "templates", "index.html"),
+            os.path.join(os.getcwd(), "templates", "index.html"),
+            "/var/task/templates/index.html",
+            "/var/task/api/templates/index.html"
+        ]
+        for cand in candidates:
+            if os.path.exists(cand):
+                try:
+                    with open(cand, "r", encoding="utf-8") as f:
+                        return f.read(), 200, {"Content-Type": "text/html; charset=utf-8"}
+                except Exception:
+                    pass
+        return f"<h3>Zero Waste Computing Dashboard Active</h3><p>Serverless handler running. Notice: {e}</p>", 200
 
 
 @app.route("/api/telemetry", methods=["GET"])
