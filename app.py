@@ -5,27 +5,50 @@ Provides RESTful APIs for real-time telemetry, scheduling policies (FIFO, Priori
 benchmarking, safe caching, CSV export, and Viva preparation.
 """
 
+import os
+import sys
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
 import io
 import csv
 import time
-import os
-import sys
 from flask import Flask, render_template, jsonify, request, send_file
-from engine import (
-    WorkloadScheduler,
-    get_system_telemetry,
-    PRESET_WORKLOADS,
-    DEFAULT_APP_PRIORITIES,
-    calculate_adaptive_concurrency
-)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+try:
+    from engine import (
+        WorkloadScheduler,
+        get_system_telemetry,
+        PRESET_WORKLOADS,
+        DEFAULT_APP_PRIORITIES,
+        calculate_adaptive_concurrency
+    )
+except ImportError:
+    try:
+        from .engine import (
+            WorkloadScheduler,
+            get_system_telemetry,
+            PRESET_WORKLOADS,
+            DEFAULT_APP_PRIORITIES,
+            calculate_adaptive_concurrency
+        )
+    except ImportError:
+        from api.engine import (
+            WorkloadScheduler,
+            get_system_telemetry,
+            PRESET_WORKLOADS,
+            DEFAULT_APP_PRIORITIES,
+            calculate_adaptive_concurrency
+        )
 
 app = Flask(
     __name__,
     static_folder=os.path.join(BASE_DIR, "static"),
     template_folder=os.path.join(BASE_DIR, "templates")
 )
+application = app
 
 # Initialize central scheduler
 scheduler = WorkloadScheduler()
