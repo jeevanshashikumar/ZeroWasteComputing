@@ -8,6 +8,8 @@ benchmarking, safe caching, CSV export, and Viva preparation.
 import io
 import csv
 import time
+import os
+import sys
 from flask import Flask, render_template, jsonify, request, send_file
 from engine import (
     WorkloadScheduler,
@@ -17,7 +19,13 @@ from engine import (
     calculate_adaptive_concurrency
 )
 
-app = Flask(__name__, static_folder="static", template_folder="templates")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+app = Flask(
+    __name__,
+    static_folder=os.path.join(BASE_DIR, "static"),
+    template_folder=os.path.join(BASE_DIR, "templates")
+)
 
 # Initialize central scheduler
 scheduler = WorkloadScheduler()
