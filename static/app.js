@@ -1,17 +1,15 @@
 /**
- * Zero Waste Computing - Interactive Dashboard Client (Complete Edition)
+ * LUMO - Interactive Dashboard Client (Enhanced Edition)
  * Zero-Crash, High-Fidelity UI Controller
  * - Dynamic Multi-Tab Switching (Overview, Priority, Activity, Schedulers, Settings, Lab, Cache, Telemetry, CSV)
- * - Interactive Application Priority Manager (User-requested feature)
- * - Real-Time Activity Feed with Filters & Clear (User-requested feature)
- * - Schedulers Control Center & Anti-Starvation Aging Simulator (User-requested feature)
- * - System Settings Configuration Panel (User-requested feature)
+ * - Interactive Application Priority Manager
+ * - Real-Time Activity Feed with Filters & Clear
+ * - Schedulers Control Center & Anti-Starvation Aging Simulator
+ * - System Settings Configuration Panel
  * - Worker Execution Gantt Timeline
- * - Real-time psutil Telemetry & Contention Radial Semicircle Gauge
+ * - Real-time Hardware & Background CPU Telemetry + Rolling Live Chart
  * - Multi-run Comparative Benchmarks with Statistical Medians & Spread
  * - Safe Result Memoization Inspector (SHA-256)
- * - Floating Toast Notifications for All Actions
- * - 3-Minute Viva Demo Walkthrough Controller & Examiner Q&A
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -27,6 +25,10 @@ document.addEventListener("DOMContentLoaded", () => {
     telemetry: null,
     cacheStats: null,
     benchmarkChart: null,
+    liveCpuChart: null,
+    cpuHistory: [],
+    bgCpuHistory: [],
+    cpuLabels: [],
     apps: [],
     activityHistory: [],
     activityFilter: "all",
@@ -350,22 +352,26 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // Update Chart.js colors if chart exists
-    if (state.benchmarkChart && state.benchmarkChart.options) {
-      try {
-        const textColor = isDark ? "#94a3b8" : "#64748b";
-        const gridColor = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(226, 232, 240, 0.6)";
-        if (state.benchmarkChart.options.scales) {
-          if (state.benchmarkChart.options.scales.x && state.benchmarkChart.options.scales.x.ticks) {
-            state.benchmarkChart.options.scales.x.ticks.color = textColor;
+    // Update Chart.js colors if charts exist
+    const textColor = isDark ? "#94a3b8" : "#64748b";
+    const gridColor = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(226, 232, 240, 0.6)";
+    [state.benchmarkChart, state.liveCpuChart].forEach((chartObj) => {
+      if (chartObj && chartObj.options && chartObj.options.scales) {
+        try {
+          if (chartObj.options.scales.x && chartObj.options.scales.x.ticks) {
+            chartObj.options.scales.x.ticks.color = textColor;
           }
-          if (state.benchmarkChart.options.scales.y) {
-            if (state.benchmarkChart.options.scales.y.ticks) state.benchmarkChart.options.scales.y.ticks.color = textColor;
-            if (state.benchmarkChart.options.scales.y.grid) state.benchmarkChart.options.scales.y.grid.color = gridColor;
+          if (chartObj.options.scales.y) {
+            if (chartObj.options.scales.y.ticks) chartObj.options.scales.y.ticks.color = textColor;
+            if (chartObj.options.scales.y.grid) chartObj.options.scales.y.grid.color = gridColor;
           }
-          state.benchmarkChart.update();
-        }
-      } catch (e) {}
+          chartObj.update();
+        } catch (e) {}
+      }
+    });
+
+    if (state.telemetry && typeof drawContentionGauge === "function") {
+      drawContentionGauge(state.telemetry.cpu_percent, state.telemetry.memory_percent);
     }
 
     // Persistence
@@ -799,6 +805,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const data = await res.json();
         if (data.status === "success") {
           const out = data.result;
+          if ($("statTotalDuration")) $("statTotalDuration").innerHTML = `${out.total_completion_time_seconds.toFixed(3)}<span class="text-xs font-semibold text-slate-500 ml-0.5">s</span>`;
+          if ($("statHighPriWait")) $("statHighPriWait").innerHTML = `${out.high_priority_avg_response_seconds.toFixed(3)}<span class="text-xs font-semibold text-slate-500 ml-0.5">s</span>`;
+          if (data.cache_stats) {
+            if ($("statCacheHits")) $("statCacheHits").innerHTML = `${data.cache_stats.hits}<span class="text-xs font-semibold text-slate-500 ml-0.5">saved</span>`;
+            if ($("cacheHitRateVal")) $("cacheHitRateVal").textContent = `${data.cache_stats.hit_rate_percent}%`;
+          }
           renderExecutionStream(out.results);
           renderGanttTimeline(out.results);
           fetchTelemetry();
@@ -847,6 +859,15 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (state.activityFilter === "normal") items = items.filter(r => r.priority === 2);
     else if (state.activityFilter === "batch") items = items.filter(r => r.priority === 1);
     else if (state.activityFilter === "cache") items = items.filter(r => r.cache_hit);
+
+    if (state.searchFilter) {
+      const q = state.searchFilter.toLowerCase();
+      items = items.filter(r =>
+        (r.job && r.job.toLowerCase().includes(q)) ||
+        (r.task_type && r.task_type.toLowerCase().includes(q)) ||
+        (r.output_checksum && r.output_checksum.toLowerCase().includes(q))
+      );
+    }
 
     if (items.length === 0) {
       container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No activity matching filter. Run a workload to record jobs.</div>`;
@@ -967,7 +988,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if ($("displayAgingRate")) $("displayAgingRate").textContent = s.aging_rate;
         if ($("selectDefaultConcurrency")) $("selectDefaultConcurrency").value = s.default_concurrency;
         if ($("selectDefaultRepetitions")) $("selectDefaultRepetitions").value = s.default_repetitions;
-        if (s.theme) {
+        state.agingRate = parseFloat(s.aging_rate) || 0.5;
+        state.concurrencyWorkers = parseInt(s.default_concurrency) || 2;
+        state.defaultRepetitions = parseInt(s.default_repetitions) || 3;
+        if ($("toggleAgingBtn") && state.enableAging) {
+          $("toggleAgingBtn").textContent = `Aging: ON (α = ${state.agingRate})`;
+        }
+        const savedLocalTheme = localStorage.getItem("zeroWasteTheme");
+        if (!savedLocalTheme && s.theme) {
           applyTheme(s.theme, false);
         }
       }
@@ -1055,7 +1083,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // -------------------------------------------------------------
   const renderGanttTimeline = (results) => {
     const container = $("ganttRowsContainer");
-    if (!container || !results || results.length === 0) return;
+    if (!container) return;
+    if (!results || results.length === 0) {
+      container.innerHTML = `<div class="text-center py-4 text-xs text-slate-400">No execution timeline recorded yet.</div>`;
+      return;
+    }
 
     const workersMap = {};
     let maxTime = 0.001;
@@ -1130,6 +1162,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const height = canvas.height;
     ctx.clearRect(0, 0, width, height);
 
+    const isDark = document.documentElement.classList.contains("dark-theme");
     const centerX = width / 2;
     const centerY = height / 2 + 10;
     const radius = 54;
@@ -1151,7 +1184,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (i <= activeDotsCount) {
         ctx.fillStyle = i > 18 ? "#ef4444" : (i > 12 ? "#f59e0b" : "#10b981");
       } else {
-        ctx.fillStyle = "#e2e8f0";
+        ctx.fillStyle = isDark ? "#334155" : "#e2e8f0";
       }
       ctx.fill();
     }
@@ -1164,61 +1197,201 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // -------------------------------------------------------------
-  // Live Telemetry Poller
+  // Live Rolling CPU & Background CPU Chart
+  // -------------------------------------------------------------
+  let liveSampleSeq = 0;
+  const initLiveCpuChart = () => {
+    const canvas = $("liveCpuChartCanvas");
+    if (!canvas || typeof Chart === "undefined") return;
+    if (state.liveCpuChart) return;
+    const isDark = document.documentElement.classList.contains("dark-theme");
+    const textColor = isDark ? "#94a3b8" : "#64748b";
+    const gridColor = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(226, 232, 240, 0.6)";
+
+    try {
+      state.liveCpuChart = new Chart(canvas.getContext("2d"), {
+        type: "line",
+        data: {
+          labels: state.cpuLabels,
+          datasets: [
+            {
+              label: "Total CPU %",
+              data: state.cpuHistory,
+              borderColor: "#10b981",
+              backgroundColor: "rgba(16, 185, 129, 0.14)",
+              borderWidth: 2,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 2
+            },
+            {
+              label: "Background CPU %",
+              data: state.bgCpuHistory,
+              borderColor: "#3b82f6",
+              backgroundColor: "rgba(59, 130, 246, 0.1)",
+              borderWidth: 2,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 250 },
+          plugins: {
+            legend: {
+              display: true,
+              labels: { color: textColor, boxWidth: 10, font: { size: 10 } }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 9 } } },
+            y: {
+              min: 0,
+              max: 100,
+              grid: { color: gridColor },
+              ticks: { color: textColor, font: { size: 9 }, callback: (v) => `${v}%` }
+            }
+          }
+        }
+      });
+    } catch (e) {}
+  };
+
+  initLiveCpuChart();
+
+  const applyTelemetrySnapshot = (data) => {
+    if (!data || data.status !== "success" || !data.telemetry) return;
+    const t = data.telemetry;
+    state.telemetry = t;
+    state.cacheStats = data.cache || state.cacheStats;
+
+    const totalCpu = Number(t.cpu_percent || 0);
+    const bgCpu = Number(t.cpu_background_percent != null ? t.cpu_background_percent : totalCpu);
+    const procCpu = Number(t.process_cpu_percent || 0);
+
+    if ($("hardwareBadge")) {
+      $("hardwareBadge").textContent = `${t.processor || 'Multi-Core'} · ${t.os} · ${t.cpu_count_logical} Cores`;
+    }
+    if ($("statMemoryUsed")) {
+      $("statMemoryUsed").innerHTML = `${t.memory_used_gb}<span class="text-xs font-semibold text-slate-500 ml-0.5">/${t.memory_total_gb}GB</span>`;
+    }
+
+    // Overview CPU & Background Usage Strip
+    if ($("overviewTotalCpuVal")) $("overviewTotalCpuVal").textContent = `${totalCpu.toFixed(1)}%`;
+    if ($("overviewTotalCpuBar")) $("overviewTotalCpuBar").style.width = `${Math.min(100, Math.max(2, totalCpu))}%`;
+
+    if ($("overviewBgCpuVal")) $("overviewBgCpuVal").textContent = `${bgCpu.toFixed(1)}%`;
+    if ($("overviewBgCpuBar")) $("overviewBgCpuBar").style.width = `${Math.min(100, Math.max(2, bgCpu))}%`;
+
+    if ($("overviewProcCpuVal")) $("overviewProcCpuVal").textContent = `${procCpu.toFixed(1)}%`;
+    if ($("overviewProcCpuBar")) $("overviewProcCpuBar").style.width = `${Math.min(100, Math.max(2, procCpu))}%`;
+
+    if ($("overviewCpuStatus")) {
+      if (totalCpu > 80) {
+        $("overviewCpuStatus").textContent = "HIGH LOAD";
+        $("overviewCpuStatus").className = "px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-700";
+      } else if (totalCpu > 50) {
+        $("overviewCpuStatus").textContent = "MODERATE";
+        $("overviewCpuStatus").className = "px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-700";
+      } else {
+        $("overviewCpuStatus").textContent = "OPTIMAL";
+        $("overviewCpuStatus").className = "px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-700";
+      }
+    }
+    if ($("overviewCpuSubtitle")) {
+      $("overviewCpuSubtitle").textContent = `Load Avg: ${t.load_avg_1m || 0} · ${t.cpu_count_logical} Logical Cores · RAM ${t.memory_percent}%`;
+    }
+
+    // Live Monitor Tab Badges
+    if ($("statCpuPctLabel")) $("statCpuPctLabel").textContent = `CPU: ${totalCpu.toFixed(1)}%`;
+    if ($("statBgCpuPctLabel")) $("statBgCpuPctLabel").textContent = `Background: ${bgCpu.toFixed(1)}%`;
+    if ($("statRamPctLabel")) $("statRamPctLabel").textContent = `RAM: ${Math.round(t.memory_percent)}%`;
+
+    if ($("hwCoresVal")) $("hwCoresVal").textContent = `${t.cpu_count_logical} Logical / ${t.cpu_count_physical} Phys`;
+    if ($("hwOsVal")) $("hwOsVal").textContent = t.os;
+    if ($("hwRamVal")) $("hwRamVal").textContent = `${t.memory_total_gb} GB`;
+    if ($("hwDiskVal")) $("hwDiskVal").textContent = `${t.disk_free_gb} GB`;
+
+    if (data.adaptive_recommendation) {
+      if ($("adaptiveRecommendationText")) {
+        $("adaptiveRecommendationText").textContent = `${data.adaptive_recommendation.workers} Workers Recommended`;
+      }
+      if ($("adaptiveRecommendationReason")) {
+        $("adaptiveRecommendationReason").textContent = data.adaptive_recommendation.reason;
+      }
+    }
+
+    if ($("memPressureBadge")) {
+      if (t.memory_percent > 80) {
+        $("memPressureBadge").className = "px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-700";
+        if ($("memPressureVal")) $("memPressureVal").textContent = "High Contention (Swapping)";
+      } else {
+        $("memPressureBadge").className = "px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-700";
+        if ($("memPressureVal")) $("memPressureVal").textContent = "No page swapping";
+      }
+    }
+
+    if (data.cache) {
+      if ($("statCacheHits")) {
+        $("statCacheHits").innerHTML = `${data.cache.hits}<span class="text-xs font-semibold text-slate-500 ml-0.5">saved</span>`;
+      }
+      if ($("cacheHitRateVal")) $("cacheHitRateVal").textContent = `${data.cache.hit_rate_percent}%`;
+    }
+
+    drawContentionGauge(totalCpu, t.memory_percent);
+
+    // Update rolling live CPU chart
+    liveSampleSeq += 1;
+    state.cpuLabels.push(`#${liveSampleSeq}`);
+    state.cpuHistory.push(totalCpu);
+    state.bgCpuHistory.push(bgCpu);
+    if (state.cpuLabels.length > 20) {
+      state.cpuLabels.shift();
+      state.cpuHistory.shift();
+      state.bgCpuHistory.shift();
+    }
+    if (!state.liveCpuChart) initLiveCpuChart();
+    if (state.liveCpuChart) {
+      try {
+        state.liveCpuChart.update();
+      } catch (e) {}
+    }
+  };
+
+  // -------------------------------------------------------------
+  // Live Telemetry Poller & Background Load Test
   // -------------------------------------------------------------
   const fetchTelemetry = async () => {
     try {
       const res = await fetch("/api/telemetry");
       const data = await res.json();
-      if (data.status === "success") {
-        state.telemetry = data.telemetry;
-        state.cacheStats = data.cache;
-
-        if ($("hardwareBadge")) {
-          $("hardwareBadge").textContent = `${data.telemetry.processor || 'CPU'} · ${data.telemetry.os} · ${data.telemetry.cpu_count_logical} Cores`;
-        }
-        if ($("statMemoryUsed")) {
-          $("statMemoryUsed").innerHTML = `${data.telemetry.memory_used_gb}<span class="text-xs font-semibold text-slate-500 ml-0.5">/${data.telemetry.memory_total_gb}GB</span>`;
-        }
-        if ($("statCpuPctLabel")) $("statCpuPctLabel").textContent = `CPU: ${Math.round(data.telemetry.cpu_percent)}%`;
-        if ($("statRamPctLabel")) $("statRamPctLabel").textContent = `RAM: ${Math.round(data.telemetry.memory_percent)}%`;
-
-        if ($("hwCoresVal")) $("hwCoresVal").textContent = `${data.telemetry.cpu_count_logical} Logical / ${data.telemetry.cpu_count_physical} Phys`;
-        if ($("hwOsVal")) $("hwOsVal").textContent = data.telemetry.os;
-        if ($("hwRamVal")) $("hwRamVal").textContent = `${data.telemetry.memory_total_gb} GB`;
-        if ($("hwDiskVal")) $("hwDiskVal").textContent = `${data.telemetry.disk_free_gb} GB`;
-
-        if ($("adaptiveRecommendationText")) {
-          $("adaptiveRecommendationText").textContent = `${data.adaptive_recommendation.workers} Workers Recommended`;
-        }
-        if ($("adaptiveRecommendationReason")) {
-          $("adaptiveRecommendationReason").textContent = data.adaptive_recommendation.reason;
-        }
-
-        if ($("memPressureBadge")) {
-          if (data.telemetry.memory_percent > 80) {
-            $("memPressureBadge").className = "px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-700";
-            if ($("memPressureVal")) $("memPressureVal").textContent = "High Contention (Swapping)";
-          } else {
-            $("memPressureBadge").className = "px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-700";
-            if ($("memPressureVal")) $("memPressureVal").textContent = "No page swapping";
-          }
-        }
-
-        if ($("statCacheHits")) {
-          $("statCacheHits").innerHTML = `${data.cache.hits}<span class="text-xs font-semibold text-slate-500 ml-0.5">saved</span>`;
-        }
-        if ($("cacheHitRateVal")) $("cacheHitRateVal").textContent = `${data.cache.hit_rate_percent}%`;
-
-        drawContentionGauge(data.telemetry.cpu_percent, data.telemetry.memory_percent);
-      }
+      applyTelemetrySnapshot(data);
     } catch (err) {
       console.warn("Telemetry fetch notice:", err);
     }
   };
 
+  const triggerCpuStress = async (btnEl) => {
+    const orig = btnEl ? btnEl.innerHTML : "";
+    if (btnEl) btnEl.innerHTML = `<i class="ph-bold ph-spinner animate-spin"></i><span>Sampling Load...</span>`;
+    try {
+      const res = await fetch("/api/telemetry/stress", { method: "POST" });
+      const data = await res.json();
+      applyTelemetrySnapshot(data);
+      soundSystem.playCacheHit();
+      showToast(`Live CPU sampled: ${data.telemetry.cpu_percent}% (Background: ${data.telemetry.cpu_background_percent}%)`, "success");
+    } catch (err) {
+      showToast("Error sampling CPU load", "error");
+    } finally {
+      if (btnEl) btnEl.innerHTML = orig;
+    }
+  };
+
   fetchTelemetry();
-  setInterval(fetchTelemetry, 3000);
+  setInterval(fetchTelemetry, 2000);
   if ($("telemetryRefreshBtn")) $("telemetryRefreshBtn").addEventListener("click", () => {
     fetchTelemetry();
     showToast("Telemetry refreshed", "success");
@@ -1227,6 +1400,8 @@ document.addEventListener("DOMContentLoaded", () => {
     fetchTelemetry();
     showToast("Hardware sensors sampled", "success");
   });
+  if ($("overviewTestCpuBtn")) $("overviewTestCpuBtn").addEventListener("click", () => triggerCpuStress($("overviewTestCpuBtn")));
+  if ($("testCpuStressBtn")) $("testCpuStressBtn").addEventListener("click", () => triggerCpuStress($("testCpuStressBtn")));
 
   // -------------------------------------------------------------
   // Execution Stream Rendering
@@ -1313,6 +1488,7 @@ document.addEventListener("DOMContentLoaded", () => {
     jobSearchInput.addEventListener("input", (e) => {
       state.searchFilter = e.target.value.trim();
       fetchRecentHistory();
+      renderDetailedActivityFeed();
     });
   }
 
@@ -1396,6 +1572,10 @@ document.addEventListener("DOMContentLoaded", () => {
         if ($("statTotalDuration")) $("statTotalDuration").innerHTML = `${out.total_completion_time_seconds.toFixed(3)}<span class="text-xs font-semibold text-slate-500 ml-0.5">s</span>`;
         if ($("statHighPriWait")) $("statHighPriWait").innerHTML = `${out.high_priority_avg_response_seconds.toFixed(3)}<span class="text-xs font-semibold text-slate-500 ml-0.5">s</span>`;
         if ($("workloadFlowOpsCount")) $("workloadFlowOpsCount").textContent = `${out.jobs_count} Controlled Tasks`;
+        if (data.cache_stats) {
+          if ($("statCacheHits")) $("statCacheHits").innerHTML = `${data.cache_stats.hits}<span class="text-xs font-semibold text-slate-500 ml-0.5">saved</span>`;
+          if ($("cacheHitRateVal")) $("cacheHitRateVal").textContent = `${data.cache_stats.hit_rate_percent}%`;
+        }
 
         renderExecutionStream(out.results);
         renderGanttTimeline(out.results);
@@ -1420,7 +1600,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (toggleAgingBtn) {
     toggleAgingBtn.addEventListener("click", () => {
       state.enableAging = !state.enableAging;
-      toggleAgingBtn.textContent = `Aging: ${state.enableAging ? 'ON (α = 0.5)' : 'OFF'}`;
+      toggleAgingBtn.textContent = `Aging: ${state.enableAging ? `ON (α = ${state.agingRate})` : 'OFF'}`;
       toggleAgingBtn.className = state.enableAging 
         ? "text-xs font-bold text-emerald-700 hover:underline" 
         : "text-xs font-bold text-slate-400 hover:underline";

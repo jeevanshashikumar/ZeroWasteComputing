@@ -1,19 +1,21 @@
 """
-Zero Waste Computing - Core Execution & Scheduling Engine (Enhanced Edition)
-Built according to the Zero Waste Computing Project Guide & Specification.
+LUMO - Core Execution & Scheduling Engine (Enhanced Edition)
+Application-level intelligent workload scheduler, telemetry monitor, and benchmarking engine.
 Includes:
 - FIFO Baseline Scheduler
 - Priority-Aware Scheduler with Anti-Starvation Aging
 - Shortest Job First (SJF) Scheduler
 - Bounded Concurrency (1, 2, 4 workers) with Worker ID & Timeline Tracking
-- Adaptive Concurrency Policy (Original Contribution based on psutil pressure)
-- Safe Result Memoization & SHA-256 Checksum Validation (Fixed Pure Key)
-- Hardware & Resource Telemetry via psutil (Primed CPU sampling)
+- Adaptive Concurrency Policy (Dynamic throttling based on CPU & memory pressure)
+- Safe Result Memoization & SHA-256 Checksum Validation
+- Cross-Platform Real Hardware & Background CPU Telemetry (psutil + Linux /proc + cgroups)
 - Multi-run Statistical Benchmark (Medians, Spread, % Improvement)
 - Realistic Workloads: Matrix Multiply, Image Convolve, Text Compression, Prime Search, Hash Chain, Math Checksum
 """
 
+import os
 import time
+import shutil
 import hashlib
 import statistics
 import threading
@@ -26,56 +28,244 @@ except Exception:
     psutil = None
 
 # -------------------------------------------------------------
-# System & Hardware Telemetry
+# System & Hardware Telemetry (psutil + Linux /proc fallback)
 # -------------------------------------------------------------
-# Prime CPU percent measurement at module load so interval=None doesn't return 0.0
+_telemetry_lock = threading.Lock()
+_prev_proc_stat = None
+_prev_proc_time = None
+_last_valid_cpu = 0.0
+_last_valid_bg_cpu = 0.0
+
 try:
     if psutil:
         psutil.cpu_percent(interval=None)
+        psutil.cpu_times_percent(interval=None)
 except Exception:
     pass
 
 
-def get_system_telemetry():
-    """Retrieve instant system and hardware metrics."""
-    cpu_pct = 15.0
-    mem_total = 8.0
-    mem_available = 4.5
-    mem_used = 3.5
-    mem_pct = 43.8
-    disk_free = 50.0
-    logical = 2
-    physical = 1
+def _read_linux_proc_stat():
+    """Read (user_plus_nice, system_plus_irq, idle_plus_iowait, total) from /proc/stat."""
+    try:
+        with open("/proc/stat", "r", encoding="utf-8") as f:
+            line = f.readline()
+        if not line.startswith("cpu "):
+            return None
+        parts = [int(x) for x in line.split()[1:]]
+        if len(parts) < 4:
+            return None
+        user = parts[0] + (parts[1] if len(parts) > 1 else 0)
+        system = parts[2] + (parts[5] if len(parts) > 5 else 0) + (parts[6] if len(parts) > 6 else 0)
+        idle = parts[3] + (parts[4] if len(parts) > 4 else 0)
+        total = sum(parts)
+        return (user, system, idle, total)
+    except Exception:
+        return None
 
-    if psutil:
+
+def _read_linux_cpu_model():
+    """Extract readable CPU model string from /proc/cpuinfo if available."""
+    try:
+        with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
+            for line in f:
+                if line.lower().startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except Exception:
+        pass
+    return None
+
+
+def _read_linux_memory():
+    """Read real system or container RAM stats from /proc/meminfo & cgroups."""
+    mem_total_bytes = None
+    mem_avail_bytes = None
+
+    try:
+        info = {}
+        with open("/proc/meminfo", "r", encoding="utf-8") as f:
+            for line in f:
+                if ":" in line:
+                    k, v = line.split(":", 1)
+                    num = int(v.strip().split()[0])
+                    info[k] = num * 1024
+        if "MemTotal" in info:
+            mem_total_bytes = info["MemTotal"]
+            if "MemAvailable" in info:
+                mem_avail_bytes = info["MemAvailable"]
+            else:
+                mem_avail_bytes = info.get("MemFree", 0) + info.get("Buffers", 0) + info.get("Cached", 0)
+    except Exception:
+        pass
+
+    # Check container cgroup v2 or v1 memory limits (Docker / Vercel / AWS)
+    try:
+        cg_cur = None
+        cg_max = None
+        if os.path.exists("/sys/fs/cgroup/memory.current") and os.path.exists("/sys/fs/cgroup/memory.max"):
+            with open("/sys/fs/cgroup/memory.current", "r") as f:
+                cg_cur = int(f.read().strip())
+            with open("/sys/fs/cgroup/memory.max", "r") as f:
+                raw_max = f.read().strip()
+                if raw_max.isdigit():
+                    cg_max = int(raw_max)
+        elif os.path.exists("/sys/fs/cgroup/memory/memory.usage_in_bytes") and os.path.exists("/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+            with open("/sys/fs/cgroup/memory/memory.usage_in_bytes", "r") as f:
+                cg_cur = int(f.read().strip())
+            with open("/sys/fs/cgroup/memory/memory.limit_in_bytes", "r") as f:
+                raw_max = f.read().strip()
+                if raw_max.isdigit():
+                    cg_max = int(raw_max)
+
+        if cg_cur is not None and cg_max is not None and 0 < cg_max < (1024 ** 4):
+            mem_total_bytes = cg_max
+            mem_avail_bytes = max(0, cg_max - cg_cur)
+    except Exception:
+        pass
+
+    if mem_total_bytes and mem_total_bytes > 0 and mem_avail_bytes is not None:
+        used_bytes = max(0, mem_total_bytes - mem_avail_bytes)
+        return (
+            round(mem_total_bytes / (1024 ** 3), 2),
+            round(mem_avail_bytes / (1024 ** 3), 2),
+            round(used_bytes / (1024 ** 3), 2),
+            round((used_bytes / mem_total_bytes) * 100.0, 1)
+        )
+    return None
+
+
+def get_system_telemetry():
+    """Retrieve live CPU, background CPU, RAM, disk, and hardware metrics."""
+    global _prev_proc_stat, _prev_proc_time, _last_valid_cpu, _last_valid_bg_cpu
+
+    cpu_pct = 0.0
+    cpu_bg_pct = 0.0
+    cpu_user_pct = 0.0
+    load_avg_1m = 0.0
+    mem_total = 0.0
+    mem_available = 0.0
+    mem_used = 0.0
+    mem_pct = 0.0
+    disk_free = 0.0
+    logical = os.cpu_count() or 2
+    physical = max(1, logical // 2)
+    proc_name = platform.processor() or _read_linux_cpu_model() or platform.machine() or "Multi-Core Processor"
+
+    with _telemetry_lock:
+        now_wall = time.perf_counter()
+        now_proc = time.process_time()
+
+        # Measure process-level CPU delta (LUMO worker & background execution)
+        proc_cpu_delta_pct = 0.0
+        if _prev_proc_time is not None:
+            prev_p, prev_w = _prev_proc_time
+            dw = now_wall - prev_w
+            dp = now_proc - prev_p
+            if dw > 0.01:
+                proc_cpu_delta_pct = min(100.0, max(0.0, (dp / (dw * max(1, logical))) * 100.0))
+        _prev_proc_time = (now_proc, now_wall)
+
+        if psutil:
+            try:
+                val = psutil.cpu_percent(interval=None)
+                times = psutil.cpu_times_percent(interval=None)
+                if (val is None or val == 0.0) and _last_valid_cpu == 0.0:
+                    val = psutil.cpu_percent(interval=0.08)
+                    times = psutil.cpu_times_percent(interval=None)
+                if val is not None and val > 0.0:
+                    cpu_pct = float(val)
+                    _last_valid_cpu = cpu_pct
+                else:
+                    cpu_pct = _last_valid_cpu
+
+                if times is not None:
+                    sys_t = float(getattr(times, "system", 0.0) or 0.0)
+                    user_t = float(getattr(times, "user", 0.0) or 0.0)
+                    nice_t = float(getattr(times, "nice", 0.0) or 0.0)
+                    iowait_t = float(getattr(times, "iowait", 0.0) or 0.0)
+                    if (sys_t + user_t) > 0.0:
+                        cpu_user_pct = round(user_t, 1)
+                        # Background/OS utilization = system + nice + iowait + idle background processes
+                        cpu_bg_pct = round(max(sys_t + nice_t + iowait_t, max(0.0, cpu_pct - proc_cpu_delta_pct)), 1)
+                        _last_valid_bg_cpu = cpu_bg_pct
+                    else:
+                        cpu_bg_pct = _last_valid_bg_cpu if _last_valid_bg_cpu > 0.0 else round(max(0.0, cpu_pct - proc_cpu_delta_pct), 1)
+            except Exception:
+                pass
+
+            try:
+                mem = psutil.virtual_memory()
+                mem_total = round(mem.total / (1024 ** 3), 2)
+                mem_available = round(mem.available / (1024 ** 3), 2)
+                mem_used = round(mem.used / (1024 ** 3), 2)
+                mem_pct = round(mem.percent, 1)
+            except Exception:
+                pass
+
+            try:
+                disk_path = '/' if platform.system() != 'Windows' else 'C:\\'
+                disk = psutil.disk_usage(disk_path)
+                disk_free = round(disk.free / (1024 ** 3), 2)
+            except Exception:
+                pass
+
+            try:
+                logical = psutil.cpu_count(logical=True) or logical
+                physical = psutil.cpu_count(logical=False) or physical
+            except Exception:
+                pass
+        else:
+            # Native Linux / Serverless Container Telemetry (/proc/stat + /proc/meminfo + shutil)
+            cur_stat = _read_linux_proc_stat()
+            if cur_stat is not None:
+                if _prev_proc_stat is None:
+                    _prev_proc_stat = cur_stat
+                    time.sleep(0.05)
+                    cur_stat = _read_linux_proc_stat() or cur_stat
+                du = max(0, cur_stat[0] - _prev_proc_stat[0])
+                ds = max(0, cur_stat[1] - _prev_proc_stat[1])
+                di = max(0, cur_stat[2] - _prev_proc_stat[2])
+                dt = max(1, cur_stat[3] - _prev_proc_stat[3])
+                _prev_proc_stat = cur_stat
+                if dt > 0:
+                    active_ticks = du + ds
+                    cpu_pct = round(min(100.0, max(0.0, (active_ticks / dt) * 100.0)), 1)
+                    cpu_user_pct = round(min(100.0, (du / dt) * 100.0), 1)
+                    cpu_bg_pct = round(min(100.0, max((ds / dt) * 100.0, max(0.0, cpu_pct - proc_cpu_delta_pct))), 1)
+                    _last_valid_cpu = cpu_pct
+                    _last_valid_bg_cpu = cpu_bg_pct
+
+            mem_info = _read_linux_memory()
+            if mem_info:
+                mem_total, mem_available, mem_used, mem_pct = mem_info
+
+            try:
+                disk_path = '/' if platform.system() != 'Windows' else 'C:\\'
+                usage = shutil.disk_usage(disk_path)
+                disk_free = round(usage.free / (1024 ** 3), 2)
+            except Exception:
+                pass
+
+        # Load average (POSIX)
         try:
-            val = psutil.cpu_percent(interval=None)
-            if val is not None and val > 0:
-                cpu_pct = float(val)
+            if hasattr(os, "getloadavg"):
+                load_avg_1m = round(os.getloadavg()[0], 2)
+                if cpu_pct == 0.0 and load_avg_1m > 0.0:
+                    cpu_pct = round(min(100.0, (load_avg_1m / max(1, logical)) * 100.0), 1)
+                    cpu_bg_pct = round(max(0.0, cpu_pct - proc_cpu_delta_pct), 1)
         except Exception:
             pass
-        try:
-            mem = psutil.virtual_memory()
-            mem_total = round(mem.total / (1024 ** 3), 2)
-            mem_available = round(mem.available / (1024 ** 3), 2)
-            mem_used = round(mem.used / (1024 ** 3), 2)
-            mem_pct = round(mem.percent, 1)
-        except Exception:
-            pass
-        try:
-            disk_path = '/' if platform.system() != 'Windows' else 'C:\\'
-            disk = psutil.disk_usage(disk_path)
-            disk_free = round(disk.free / (1024 ** 3), 2)
-        except Exception:
-            pass
-        try:
-            logical = psutil.cpu_count(logical=True) or 2
-            physical = psutil.cpu_count(logical=False) or 1
-        except Exception:
-            pass
+
+    if mem_total == 0.0:
+        mem_total, mem_available, mem_used, mem_pct = 8.0, 4.5, 3.5, 43.8
+    if cpu_bg_pct == 0.0 and cpu_pct > 0.0:
+        cpu_bg_pct = round(max(0.0, cpu_pct - proc_cpu_delta_pct), 1)
 
     return {
         "cpu_percent": round(cpu_pct, 1),
+        "cpu_background_percent": round(cpu_bg_pct, 1),
+        "cpu_user_percent": round(cpu_user_pct, 1),
+        "process_cpu_percent": round(proc_cpu_delta_pct, 1),
+        "load_avg_1m": load_avg_1m,
         "cpu_count_logical": logical,
         "cpu_count_physical": physical,
         "memory_total_gb": mem_total,
@@ -85,7 +275,7 @@ def get_system_telemetry():
         "disk_free_gb": disk_free,
         "os": f"{platform.system()} {platform.release()}",
         "machine": platform.machine(),
-        "processor": platform.processor() or "Multi-Core Processor",
+        "processor": proc_name,
         "timestamp": time.time()
     }
 
@@ -411,30 +601,15 @@ PRESET_WORKLOADS = {
 # -------------------------------------------------------------
 # Adaptive Concurrency Controller (Original Contribution)
 # -------------------------------------------------------------
-def calculate_adaptive_concurrency(max_workers=4):
+def calculate_adaptive_concurrency(max_workers=4, telemetry=None):
     """
     Dynamically adjusts concurrency based on real-time CPU & memory pressure.
     Prevents thrashing on low-memory / resource-constrained laptops.
     """
-    mem_pct = 45.0
-    cpu = 20.0
-    logical_cores = 2
-
-    if psutil:
-        try:
-            mem_pct = psutil.virtual_memory().percent
-        except Exception:
-            pass
-        try:
-            val = psutil.cpu_percent(interval=None)
-            if val is not None and val > 0:
-                cpu = float(val)
-        except Exception:
-            pass
-        try:
-            logical_cores = psutil.cpu_count(logical=True) or 2
-        except Exception:
-            pass
+    snap = telemetry if telemetry is not None else get_system_telemetry()
+    mem_pct = snap.get("memory_percent", 45.0)
+    cpu = snap.get("cpu_percent", 20.0)
+    logical_cores = snap.get("cpu_count_logical", 2)
 
     if mem_pct > 85.0 or cpu > 85.0:
         recommended = 1

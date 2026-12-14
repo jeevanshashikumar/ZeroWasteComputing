@@ -136,6 +136,10 @@ def warm_up_history():
         ]
         for r in sample_records:
             execution_history.append(r)
+        # Seed deterministic cache entries cleanly so Safe Cache Inspector shows immediate data
+        scheduler.global_cache.store("image_thumbnail_pipeline:64", "frame_pipeline_ok", "a8f9c1b2", 0.0034)
+        scheduler.global_cache.store("matrix_factorization:12", "matrix_ok", "3b7e41d8", 0.0082)
+        scheduler.global_cache.lookup("image_thumbnail_pipeline:64")
     except Exception as e:
         print("Warm-up notice:", e)
 
@@ -164,16 +168,48 @@ def index():
                         return f.read(), 200, {"Content-Type": "text/html; charset=utf-8"}
                 except Exception:
                     pass
-        return f"<h3>Zero Waste Computing Dashboard Active</h3><p>Serverless handler running. Notice: {e}</p>", 200
+        return f"<h3>LUMO Dashboard Active</h3><p>Serverless handler running. Notice: {e}</p>", 200
 
 
 @app.route("/api/telemetry", methods=["GET"])
 def api_telemetry():
-    """Live system telemetry (CPU, RAM, Disk, Cache)."""
+    """Live system telemetry (CPU, Background CPU, RAM, Disk, Cache)."""
     try:
         data = get_system_telemetry()
         cache_info = scheduler.global_cache.get_summary()
-        adaptive_rec, adaptive_reason = calculate_adaptive_concurrency(max_workers=app_settings["max_adaptive_workers"])
+        adaptive_rec, adaptive_reason = calculate_adaptive_concurrency(
+            max_workers=app_settings["max_adaptive_workers"],
+            telemetry=data
+        )
+        return jsonify({
+            "status": "success",
+            "telemetry": data,
+            "cache": cache_info,
+            "adaptive_recommendation": {
+                "workers": adaptive_rec,
+                "reason": adaptive_reason
+            }
+        })
+    except Exception as err:
+        return jsonify({"status": "error", "message": str(err)}), 500
+
+
+@app.route("/api/telemetry/stress", methods=["POST"])
+def api_telemetry_stress():
+    """Run a brief safe background CPU burst and return updated live telemetry."""
+    try:
+        from engine import execute_job_task
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futs = [pool.submit(execute_job_task, "prime_search", 40) for _ in range(2)]
+            for fut in futs:
+                fut.result(timeout=5)
+        data = get_system_telemetry()
+        cache_info = scheduler.global_cache.get_summary()
+        adaptive_rec, adaptive_reason = calculate_adaptive_concurrency(
+            max_workers=app_settings["max_adaptive_workers"],
+            telemetry=data
+        )
         return jsonify({
             "status": "success",
             "telemetry": data,
@@ -485,7 +521,7 @@ def api_export_csv():
         csv_bytes,
         mimetype="text/csv",
         as_attachment=True,
-        download_name="zero_waste_results.csv"
+        download_name="lumo_results.csv"
     )
 
 
@@ -515,7 +551,7 @@ def download_project_zip():
         memory_file,
         mimetype="application/zip",
         as_attachment=True,
-        download_name="ZeroWasteComputing_Project_Full.zip"
+        download_name="LUMO_Project_Full.zip"
     )
 
 
