@@ -467,92 +467,299 @@ class SafeResultCache:
 
 
 # -------------------------------------------------------------
-# Application Priority Profiles (Section 1 & 4 of PDF Guide)
-# Real-world student & developer applications representing competing workloads:
-# Interactive apps (VS Code, Browser, Notes) vs Background Batch (Cloud Sync, Backups)
+# PC Running & Installed Software Scanner + Priority Profiles
 # -------------------------------------------------------------
 DEFAULT_APP_PRIORITIES = [
     {
         "id": "app_vscode",
-        "app_name": "VS Code / GCC Compiler",
+        "app_name": "Visual Studio Code",
+        "process_name": "Code.exe",
         "category": "Development",
+        "status": "Running",
+        "memory_mb": 412.5,
+        "instances": 4,
         "icon": "ph-code",
         "priority": 3,
         "task_type": "text_compress",
         "input": 25,
-        "description": "Interactive code syntax parsing & compilation"
+        "description": "Active IDE & language server indexing"
     },
     {
         "id": "app_browser",
-        "app_name": "Web Browser / UI Renderer",
+        "app_name": "Web Browser (Edge / Chrome)",
+        "process_name": "msedge.exe",
         "category": "Interactive",
+        "status": "Running",
+        "memory_mb": 685.2,
+        "instances": 8,
         "icon": "ph-globe",
         "priority": 3,
         "task_type": "math_checksum",
         "input": 20,
-        "description": "DOM layout & user interaction event dispatching"
+        "description": "Active tabs, DOM rendering & UI compositing"
     },
     {
-        "id": "app_notes",
-        "app_name": "Lecture Notes / PDF Reader",
-        "category": "Productivity",
-        "icon": "ph-file-text",
+        "id": "app_python",
+        "app_name": "Python Runtime (LUMO)",
+        "process_name": "python.exe",
+        "category": "Scheduler",
+        "status": "Running",
+        "memory_mb": 64.0,
+        "instances": 1,
+        "icon": "ph-terminal-window",
+        "priority": 3,
+        "task_type": "matrix_multiply",
+        "input": 22,
+        "description": "Local workload orchestration & telemetry"
+    },
+    {
+        "id": "app_explorer",
+        "app_name": "Windows Explorer",
+        "process_name": "explorer.exe",
+        "category": "System Shell",
+        "status": "Running",
+        "memory_mb": 148.4,
+        "instances": 1,
+        "icon": "ph-folders",
         "priority": 2,
         "task_type": "hash_chain",
-        "input": 22,
-        "description": "Document page rendering and vector text indexing"
-    },
-    {
-        "id": "app_datascience",
-        "app_name": "Data Science / Matrix Math",
-        "category": "Compute Heavy",
-        "icon": "ph-chart-pie-slice",
-        "priority": 2,
-        "task_type": "matrix_multiply",
-        "input": 28,
-        "description": "N x N linear algebra matrix processing"
+        "input": 18,
+        "description": "Desktop window manager & file shell"
     },
     {
         "id": "app_media",
-        "app_name": "Media Player / Thumbnailer",
+        "app_name": "Spotify / Media Player",
+        "process_name": "Spotify.exe",
         "category": "Media",
-        "icon": "ph-image",
+        "status": "Installed",
+        "memory_mb": 0.0,
+        "instances": 0,
+        "icon": "ph-music-notes",
         "priority": 2,
         "task_type": "image_convolve",
         "input": 20,
-        "description": "2D image blur and thumbnail filter processing"
+        "description": "Audio streaming & cover art decoding"
     },
     {
         "id": "app_cloudsync",
-        "app_name": "Cloud Storage Sync (OneDrive)",
+        "app_name": "Microsoft OneDrive Sync",
+        "process_name": "OneDrive.exe",
         "category": "Background Batch",
+        "status": "Running",
+        "memory_mb": 92.1,
+        "instances": 1,
         "icon": "ph-cloud-arrow-up",
         "priority": 1,
         "task_type": "prime_search",
         "input": 35,
-        "description": "Background checksum hashing and block synchronization"
+        "description": "Background cloud file hashing & sync"
     },
     {
-        "id": "app_backup",
-        "app_name": "System Backup & Compression",
-        "category": "Background Batch",
-        "icon": "ph-archive",
-        "priority": 1,
+        "id": "app_discord",
+        "app_name": "Discord Desktop",
+        "process_name": "Discord.exe",
+        "category": "Communication",
+        "status": "Installed",
+        "memory_mb": 0.0,
+        "instances": 0,
+        "icon": "ph-chat-circle-dots",
+        "priority": 2,
         "task_type": "text_compress",
-        "input": 35,
-        "description": "Non-urgent disk archiving and block deduplication"
+        "input": 24,
+        "description": "Voice & chat Electron client"
     },
     {
-        "id": "app_antivirus",
-        "app_name": "Antivirus File Indexer",
+        "id": "app_defender",
+        "app_name": "Windows Security Indexer",
+        "process_name": "MsMpEng.exe",
         "category": "Background Batch",
+        "status": "Running",
+        "memory_mb": 215.8,
+        "instances": 1,
         "icon": "ph-shield-warning",
         "priority": 1,
         "task_type": "hash_chain",
         "input": 30,
-        "description": "Continuous signature checksum comparison on idle"
+        "description": "Background signature & malware scanning"
     }
 ]
+
+
+_SYSTEM_PROCESS_NOISE = {
+    "system idle process", "system", "registry", "smss.exe", "csrss.exe",
+    "wininit.exe", "services.exe", "lsass.exe", "svchost.exe", "fontdrvhost.exe",
+    "dwm.exe", "winlogon.exe", "memory compression", "sihost.exe", "taskhostw.exe",
+    "ctfmon.exe", "runtimebroker.exe", "dllhost.exe", "conhost.exe", "wmiprvse.exe",
+    "searchindexer.exe", "searchhost.exe", "startmenuexperiencehost.exe",
+    "shellexperiencehost.exe", "textinputhost.exe", "applicationframehost.exe",
+    "audiodg.exe", "spoolsv.exe", "dashost.exe", "vmmem", "vmmemwsl"
+}
+
+_FRIENDLY_APP_MAP = {
+    "code": ("Visual Studio Code", "Development", "ph-code", 3, "text_compress"),
+    "chrome": ("Google Chrome", "Browser", "ph-globe", 3, "math_checksum"),
+    "msedge": ("Microsoft Edge", "Browser", "ph-globe", 3, "math_checksum"),
+    "firefox": ("Mozilla Firefox", "Browser", "ph-globe", 3, "math_checksum"),
+    "opera": ("Opera Browser", "Browser", "ph-globe", 3, "math_checksum"),
+    "explorer": ("Windows Explorer", "System Shell", "ph-folders", 2, "hash_chain"),
+    "python": ("Python Runtime", "Development", "ph-terminal-window", 3, "matrix_multiply"),
+    "node": ("Node.js Runtime", "Development", "ph-code", 2, "text_compress"),
+    "antigravity": ("Antigravity IDE", "Development", "ph-sparkle", 3, "text_compress"),
+    "githubdesktop": ("GitHub Desktop", "Development", "ph-git-branch", 2, "hash_chain"),
+    "spotify": ("Spotify", "Media", "ph-music-notes", 2, "image_convolve"),
+    "discord": ("Discord", "Communication", "ph-chat-circle-dots", 2, "text_compress"),
+    "slack": ("Slack", "Communication", "ph-chat-circle-dots", 2, "text_compress"),
+    "onedrive": ("Microsoft OneDrive", "Background Batch", "ph-cloud-arrow-up", 1, "prime_search"),
+    "msmpeng": ("Windows Defender", "Background Batch", "ph-shield-warning", 1, "hash_chain"),
+    "docker desktop": ("Docker Desktop", "Virtualization", "ph-cube", 1, "matrix_multiply"),
+    "steam": ("Steam Client", "Gaming / Media", "ph-game-controller", 1, "image_convolve"),
+    "vlc": ("VLC Media Player", "Media", "ph-play-circle", 2, "image_convolve"),
+    "matlab": ("MATLAB", "Compute Heavy", "ph-chart-pie-slice", 2, "matrix_multiply"),
+    "powershell": ("PowerShell", "Terminal", "ph-terminal", 2, "math_checksum"),
+    "windowsterminal": ("Windows Terminal", "Terminal", "ph-terminal", 2, "math_checksum"),
+    "cmd": ("Command Prompt", "Terminal", "ph-terminal", 2, "math_checksum"),
+}
+
+
+def scan_pc_software(existing_apps=None):
+    """
+    Scan currently running and installed desktop software on the host PC when
+    running locally (via psutil + Windows Registry), or return a structured
+    cloud-agent demo list when running inside a remote serverless container.
+    """
+    priority_overrides = {}
+    custom_apps = []
+    if existing_apps:
+        for a in existing_apps:
+            priority_overrides[a["id"]] = a.get("priority", 2)
+            if a.get("is_custom"):
+                custom_apps.append(dict(a))
+
+    # Serverless Linux without psutil -> return structured agent-hook list
+    if psutil is None or (platform.system() == "Linux" and os.path.exists("/var/task")):
+        apps = [dict(a) for a in DEFAULT_APP_PRIORITIES]
+        for a in apps:
+            if a["id"] in priority_overrides:
+                a["priority"] = priority_overrides[a["id"]]
+            a["source"] = "cloud_agent_bridge"
+        apps.extend(custom_apps)
+        return {
+            "apps": apps,
+            "scan_mode": "cloud_agent_bridge",
+            "scan_label": "Web Mode (Agent Hook Ready)",
+            "message": "Running in cloud container. Connect your local LUMO desktop backend (http://127.0.0.1:5000) to scan live Windows/macOS/Linux processes."
+        }
+
+    running_map = {}
+    try:
+        for proc in psutil.process_iter(["pid", "name", "memory_info"]):
+            try:
+                pname = proc.info.get("name") or ""
+                if not pname:
+                    continue
+                low = pname.lower()
+                if low in _SYSTEM_PROCESS_NOISE:
+                    continue
+                stem = low[:-4] if low.endswith(".exe") else low
+                mem_info = proc.info.get("memory_info")
+                mem_mb = (mem_info.rss / (1024 * 1024)) if mem_info else 0.0
+
+                if stem not in running_map:
+                    meta = _FRIENDLY_APP_MAP.get(stem)
+                    display_name = meta[0] if meta else (pname[:-4].capitalize() if low.endswith(".exe") else pname)
+                    category = meta[1] if meta else "Desktop App"
+                    icon = meta[2] if meta else "ph-app-window"
+                    def_pri = meta[3] if meta else 2
+                    task_type = meta[4] if meta else "math_checksum"
+                    running_map[stem] = {
+                        "id": f"pc_{stem.replace(' ', '_')}",
+                        "app_name": display_name,
+                        "process_name": pname,
+                        "category": category,
+                        "status": "Running",
+                        "memory_mb": round(mem_mb, 1),
+                        "instances": 1,
+                        "icon": icon,
+                        "priority": priority_overrides.get(f"pc_{stem.replace(' ', '_')}", def_pri),
+                        "task_type": task_type,
+                        "input": 22 if def_pri >= 2 else 32,
+                        "description": f"Live process ({pname}) detected on host PC",
+                        "source": "local_live_scan"
+                    }
+                else:
+                    running_map[stem]["memory_mb"] = round(running_map[stem]["memory_mb"] + mem_mb, 1)
+                    running_map[stem]["instances"] += 1
+            except Exception:
+                continue
+    except Exception:
+        pass
+
+    # Sort running software by memory footprint descending, take top 10 active apps
+    running_list = sorted(running_map.values(), key=lambda x: x["memory_mb"], reverse=True)[:10]
+
+    # Optionally scan Windows Registry for installed desktop software (non-running)
+    installed_list = []
+    if platform.system() == "Windows":
+        try:
+            import winreg
+            seen_names = {a["app_name"].lower() for a in running_list}
+            reg_paths = [
+                (winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+                (winreg.HKEY_LOCAL_MACHINE, r"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+                (winreg.HKEY_LOCAL_MACHINE, r"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
+            ]
+            skip_words = ("redistributable", "runtime", "sdk", "driver", "update for", "kb", "hotfix", "host", "framework", "windowsapp")
+            for hive, subkey in reg_paths:
+                if len(installed_list) >= 6:
+                    break
+                try:
+                    with winreg.OpenKey(hive, subkey) as key:
+                        num_sub = winreg.QueryInfoKey(key)[0]
+                        for idx in range(min(num_sub, 120)):
+                            if len(installed_list) >= 6:
+                                break
+                            try:
+                                sname = winreg.EnumKey(key, idx)
+                                with winreg.OpenKey(key, sname) as sk:
+                                    dname, _ = winreg.QueryValueEx(sk, "DisplayName")
+                                    dname = str(dname).strip()
+                                    dlow = dname.lower()
+                                    if not dname or dlow in seen_names or any(sw in dlow for sw in skip_words):
+                                        continue
+                                    seen_names.add(dlow)
+                                    app_id = "inst_" + "".join(ch if ch.isalnum() else "_" for ch in dlow)[:24]
+                                    installed_list.append({
+                                        "id": app_id,
+                                        "app_name": dname,
+                                        "process_name": "Installed",
+                                        "category": "Installed Software",
+                                        "status": "Installed",
+                                        "memory_mb": 0.0,
+                                        "instances": 0,
+                                        "icon": "ph-package",
+                                        "priority": priority_overrides.get(app_id, 2),
+                                        "task_type": "hash_chain",
+                                        "input": 20,
+                                        "description": "Installed application discovered on local PC",
+                                        "source": "local_live_scan"
+                                    })
+                            except Exception:
+                                continue
+                except Exception:
+                    continue
+        except Exception:
+            pass
+
+    combined = running_list + installed_list + custom_apps
+    if not combined:
+        combined = [dict(a, source="local_fallback") for a in DEFAULT_APP_PRIORITIES]
+
+    return {
+        "apps": combined,
+        "scan_mode": "local_live_scan",
+        "scan_label": "Live Local PC Scan",
+        "message": f"Detected {len(running_list)} running and {len(installed_list)} installed applications on this PC."
+    }
 
 
 # -------------------------------------------------------------

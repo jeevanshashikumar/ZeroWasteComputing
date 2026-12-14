@@ -17,23 +17,20 @@ document.addEventListener("DOMContentLoaded", () => {
   const state = {
     activePolicy: "PRIORITY", // 'FIFO', 'PRIORITY', 'ADAPTIVE', 'SJF'
     activeWorkload: "mixed",
-    useCache: true,
     enableAging: true,
     agingRate: 0.5,
     concurrencyWorkers: 2,
-    defaultRepetitions: 3,
     telemetry: null,
-    cacheStats: null,
-    benchmarkChart: null,
     liveCpuChart: null,
     cpuHistory: [],
     bgCpuHistory: [],
     cpuLabels: [],
     apps: [],
+    appFilter: "all",
+    scanMeta: { scan_mode: "local_live_scan", scan_label: "Live Scan", message: "" },
+    localAgentUrl: localStorage.getItem("lumoLocalAgentUrl") || "",
     activityHistory: [],
     activityFilter: "all",
-    vivaSteps: [],
-    currentVivaStep: 0,
     searchFilter: "",
     theme: "light"
   };
@@ -352,23 +349,21 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // Update Chart.js colors if charts exist
+    // Update Chart.js colors if chart exists
     const textColor = isDark ? "#94a3b8" : "#64748b";
     const gridColor = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(226, 232, 240, 0.6)";
-    [state.benchmarkChart, state.liveCpuChart].forEach((chartObj) => {
-      if (chartObj && chartObj.options && chartObj.options.scales) {
-        try {
-          if (chartObj.options.scales.x && chartObj.options.scales.x.ticks) {
-            chartObj.options.scales.x.ticks.color = textColor;
-          }
-          if (chartObj.options.scales.y) {
-            if (chartObj.options.scales.y.ticks) chartObj.options.scales.y.ticks.color = textColor;
-            if (chartObj.options.scales.y.grid) chartObj.options.scales.y.grid.color = gridColor;
-          }
-          chartObj.update();
-        } catch (e) {}
-      }
-    });
+    if (state.liveCpuChart && state.liveCpuChart.options && state.liveCpuChart.options.scales) {
+      try {
+        if (state.liveCpuChart.options.scales.x && state.liveCpuChart.options.scales.x.ticks) {
+          state.liveCpuChart.options.scales.x.ticks.color = textColor;
+        }
+        if (state.liveCpuChart.options.scales.y) {
+          if (state.liveCpuChart.options.scales.y.ticks) state.liveCpuChart.options.scales.y.ticks.color = textColor;
+          if (state.liveCpuChart.options.scales.y.grid) state.liveCpuChart.options.scales.y.grid.color = gridColor;
+        }
+        state.liveCpuChart.update();
+      } catch (e) {}
+    }
 
     if (state.telemetry && typeof drawContentionGauge === "function") {
       drawContentionGauge(state.telemetry.cpu_percent, state.telemetry.memory_percent);
@@ -462,7 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Interactive Audio Preview Buttons in Settings
   const testDoneBtn = $("testAudioCompleteBtn");
-  const testCacheBtn = $("testAudioCacheBtn");
+  const testPingBtn = $("testAudioPingBtn");
   const testSwitchBtn = $("testAudioSwitchBtn");
   const testThemeBtn = $("testAudioThemeBtn");
 
@@ -472,16 +467,16 @@ document.addEventListener("DOMContentLoaded", () => {
       showToast("Playing: Harmonic Double Chime (Batch Done)", "info");
     });
   }
-  if (testCacheBtn) {
-    testCacheBtn.addEventListener("click", () => {
+  if (testPingBtn) {
+    testPingBtn.addEventListener("click", () => {
       soundSystem.playCacheHit();
-      showToast("Playing: Metallic Shimmer Ping (Cache Hit)", "info");
+      showToast("Playing: Metallic Shimmer Ping (Telemetry Ping)", "info");
     });
   }
   if (testSwitchBtn) {
     testSwitchBtn.addEventListener("click", () => {
       soundSystem.playPolicySwitch();
-      showToast("Playing: Tactile Mechanical Pop (Card Switch)", "info");
+      showToast("Playing: Tactile Mechanical Pop (Policy Switch)", "info");
     });
   }
   if (testThemeBtn) {
@@ -496,7 +491,7 @@ document.addEventListener("DOMContentLoaded", () => {
   soundSystem.updateUI();
 
   // -------------------------------------------------------------
-  // Dynamic Tab Switching Controller (9 Views)
+  // Dynamic Tab Switching Controller
   // -------------------------------------------------------------
   const switchTab = (targetId) => {
     if (!targetId) return;
@@ -538,10 +533,6 @@ document.addEventListener("DOMContentLoaded", () => {
       fetchAppPriorities();
     } else if (targetId === "tab-activity") {
       fetchActivityHistory();
-    } else if (targetId === "tab-cache") {
-      fetchCacheEntries();
-    } else if (targetId === "tab-statements") {
-      fetchRawCsvData();
     } else if (targetId === "tab-telemetry") {
       fetchTelemetry();
     } else if (targetId === "tab-settings") {
@@ -628,18 +619,51 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // -------------------------------------------------------------
-  // APPLICATION PRIORITY MANAGER (USER-REQUESTED SECTION)
+  // PC SOFTWARE & APPLICATION PRIORITY MANAGER
   // -------------------------------------------------------------
-  const fetchAppPriorities = async () => {
+  const getPriorityApiBase = () => {
+    if (state.localAgentUrl && state.localAgentUrl.startsWith("http")) {
+      return state.localAgentUrl.replace(/\/+$/, "");
+    }
+    return "";
+  };
+
+  const updateScanStatusUI = (data) => {
+    const mode = data.scan_mode || "local_live_scan";
+    const label = data.scan_label || "Live Scan";
+    const msg = data.message || "PC software list synced.";
+    state.scanMeta = { scan_mode: mode, scan_label: label, message: msg };
+
+    if ($("pcScanModeBadge")) {
+      $("pcScanModeBadge").textContent = label;
+      $("pcScanModeBadge").className = mode === "local_live_scan"
+        ? "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex-shrink-0"
+        : "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 flex-shrink-0";
+    }
+    if ($("pcScanStatusMessage")) {
+      $("pcScanStatusMessage").textContent = msg;
+    }
+  };
+
+  const fetchAppPriorities = async (rescan = false) => {
     try {
-      const res = await fetch("/api/apps/priority");
+      const base = getPriorityApiBase();
+      const url = `${base}/api/apps/priority${rescan ? "?rescan=1" : ""}`;
+      const res = await fetch(url);
       const data = await res.json();
       if (data.status === "success" && data.apps) {
         state.apps = data.apps;
+        updateScanStatusUI(data);
         renderAppPriorityList();
       }
     } catch (err) {
-      console.warn("App priority fetch notice:", err);
+      if (state.localAgentUrl) {
+        state.localAgentUrl = "";
+        showToast("Local agent unreachable; using backend inventory", "warning");
+        fetchAppPriorities(rescan);
+      } else {
+        console.warn("App priority fetch notice:", err);
+      }
     }
   };
 
@@ -647,27 +671,59 @@ document.addEventListener("DOMContentLoaded", () => {
     const container = $("appPriorityListContainer");
     if (!container) return;
 
-    let c3 = 0, c2 = 0, c1 = 0;
+    let c3 = 0, c2 = 0, c1 = 0, runningCount = 0;
     state.apps.forEach(a => {
       if (a.priority === 3) c3++;
       else if (a.priority === 2) c2++;
       else c1++;
+      if ((a.status || "Running").toLowerCase() === "running") runningCount++;
     });
 
     if ($("countPri3Apps")) $("countPri3Apps").textContent = `${c3} Apps`;
     if ($("countPri2Apps")) $("countPri2Apps").textContent = `${c2} Apps`;
     if ($("countPri1Apps")) $("countPri1Apps").textContent = `${c1} Apps`;
+    if ($("pcRunningCountBadge")) $("pcRunningCountBadge").textContent = `${runningCount} Running`;
+    if ($("pcTotalSoftwareCount")) $("pcTotalSoftwareCount").textContent = `${state.apps.length} Apps`;
 
-    container.innerHTML = state.apps.map(app => {
+    let visibleApps = state.apps;
+    if (state.appFilter === "running") {
+      visibleApps = visibleApps.filter(a => (a.status || "Running").toLowerCase() === "running");
+    } else if (state.appFilter === "installed") {
+      visibleApps = visibleApps.filter(a => (a.status || "").toLowerCase() === "installed");
+    }
+
+    if (state.searchFilter) {
+      const q = state.searchFilter.toLowerCase();
+      visibleApps = visibleApps.filter(a =>
+        (a.app_name && a.app_name.toLowerCase().includes(q)) ||
+        (a.process_name && a.process_name.toLowerCase().includes(q)) ||
+        (a.category && a.category.toLowerCase().includes(q))
+      );
+    }
+
+    if (visibleApps.length === 0) {
+      container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No software matching filter. Click Rescan PC Software to refresh.</div>`;
+      return;
+    }
+
+    container.innerHTML = visibleApps.map(app => {
       const isHigh = app.priority === 3;
       const isNormal = app.priority === 2;
       const isLow = app.priority === 1;
+      const isRunning = (app.status || "Running").toLowerCase() === "running";
 
       const priBadge = isHigh 
-        ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">Priority 3 (Urgent)</span>`
+        ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">P3 Urgent</span>`
         : (isNormal 
-            ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 border border-blue-300">Priority 2 (Normal)</span>`
-            : `<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-300">Priority 1 (Batch)</span>`);
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 border border-blue-300">P2 Normal</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700 border border-slate-300">P1 Idle</span>`);
+
+      const statusBadge = isRunning
+        ? `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>Running</span></span>`
+        : `<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-600 border border-slate-200"><span>Installed</span></span>`;
+
+      const memText = app.memory_mb > 0 ? `${app.memory_mb} MB RAM` : "Idle / On Disk";
+      const procLabel = app.process_name ? app.process_name : app.task_type;
 
       return `
         <div class="p-4 rounded-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm hover:shadow-md hover:-translate-y-0.5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all">
@@ -676,31 +732,33 @@ document.addEventListener("DOMContentLoaded", () => {
               <i class="ph-bold ${app.icon || 'ph-app-window'}"></i>
             </div>
             <div>
-              <div class="flex items-center space-x-2 flex-wrap">
+              <div class="flex items-center space-x-2 flex-wrap gap-y-1">
                 <span class="text-sm font-extrabold text-slate-900 dark:text-slate-100">${app.app_name}</span>
+                ${statusBadge}
                 <span class="text-[9px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-slate-700">${app.category || 'App'}</span>
                 ${priBadge}
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${app.description || 'Deterministic application task'}</p>
-              <div class="text-[10px] font-mono text-slate-400 dark:text-slate-500 mt-1 flex items-center space-x-2">
-                <span>Task: <code>${app.task_type}</code></span>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${app.description || 'PC application workload'}</p>
+              <div class="text-[10px] font-mono text-slate-400 dark:text-slate-500 mt-1 flex items-center space-x-2 flex-wrap">
+                <span>Process: <code>${procLabel}</code></span>
                 <span>•</span>
-                <span>Workload: <code>${app.input} units</code></span>
+                <span>${memText}</span>
+                ${app.instances > 0 ? `<span>•</span><span>${app.instances} proc</span>` : ''}
               </div>
             </div>
           </div>
 
           <!-- Priority Selector Buttons -->
-          <div class="flex items-center space-x-1.5 p-1 bg-slate-100/80 dark:bg-slate-950/80 rounded-xl border border-slate-200/60 dark:border-slate-800">
-            <button class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${isHigh ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-sm shadow-emerald-500/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}" 
+          <div class="flex items-center space-x-1.5 p-1 bg-slate-100/80 dark:bg-slate-950/80 rounded-xl border border-slate-200/60 dark:border-slate-800 flex-shrink-0">
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${isHigh ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-sm shadow-emerald-500/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}" 
                     onclick="window.setAppPriority('${app.id}', 3)">
               P3 Urgent
             </button>
-            <button class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${isNormal ? 'bg-gradient-to-r from-blue-600 to-indigo-500 text-white shadow-sm shadow-blue-500/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}" 
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${isNormal ? 'bg-gradient-to-r from-blue-600 to-indigo-500 text-white shadow-sm shadow-blue-500/25' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}" 
                     onclick="window.setAppPriority('${app.id}', 2)">
               P2 Normal
             </button>
-            <button class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${isLow ? 'bg-gradient-to-r from-slate-700 to-slate-800 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}" 
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${isLow ? 'bg-gradient-to-r from-slate-700 to-slate-800 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}" 
                     onclick="window.setAppPriority('${app.id}', 1)">
               P1 Idle
             </button>
@@ -710,9 +768,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
   };
 
+  if ($("rescanPcAppsBtn")) {
+    $("rescanPcAppsBtn").addEventListener("click", async () => {
+      soundSystem.playClick();
+      await fetchAppPriorities(true);
+      showToast("PC software inventory rescanned", "success");
+    });
+  }
+
+  if ($("connectLocalAgentBtn")) {
+    $("connectLocalAgentBtn").addEventListener("click", async () => {
+      const inputVal = $("localAgentUrlInput") ? $("localAgentUrlInput").value.trim() : "";
+      if (!inputVal) {
+        state.localAgentUrl = "";
+        localStorage.removeItem("lumoLocalAgentUrl");
+        fetchAppPriorities(true);
+        return;
+      }
+      state.localAgentUrl = inputVal;
+      localStorage.setItem("lumoLocalAgentUrl", inputVal);
+      showToast(`Connecting to local agent at ${inputVal}...`, "info");
+      await fetchAppPriorities(true);
+    });
+  }
+
+  document.querySelectorAll(".app-status-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".app-status-pill").forEach(p => {
+        p.classList.remove("active", "bg-slate-900", "text-white");
+        p.classList.add("bg-slate-100", "text-slate-600");
+      });
+      pill.classList.add("active", "bg-slate-900", "text-white");
+      pill.classList.remove("bg-slate-100", "text-slate-600");
+      state.appFilter = pill.dataset.appFilter || "all";
+      renderAppPriorityList();
+    });
+  });
+
   window.setAppPriority = async (appId, newPriority) => {
     try {
-      const res = await fetch("/api/apps/priority", {
+      const base = getPriorityApiBase();
+      const res = await fetch(`${base}/api/apps/priority`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: appId, priority: newPriority })
@@ -796,7 +892,6 @@ document.addEventListener("DOMContentLoaded", () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             strategy: state.activePolicy,
-            use_cache: state.useCache,
             workers: state.concurrencyWorkers,
             enable_aging: state.enableAging,
             aging_rate: state.agingRate
@@ -807,22 +902,11 @@ document.addEventListener("DOMContentLoaded", () => {
           const out = data.result;
           if ($("statTotalDuration")) $("statTotalDuration").innerHTML = `${out.total_completion_time_seconds.toFixed(3)}<span class="text-xs font-semibold text-slate-500 ml-0.5">s</span>`;
           if ($("statHighPriWait")) $("statHighPriWait").innerHTML = `${out.high_priority_avg_response_seconds.toFixed(3)}<span class="text-xs font-semibold text-slate-500 ml-0.5">s</span>`;
-          if (data.cache_stats) {
-            if ($("statCacheHits")) $("statCacheHits").innerHTML = `${data.cache_stats.hits}<span class="text-xs font-semibold text-slate-500 ml-0.5">saved</span>`;
-            if ($("cacheHitRateVal")) $("cacheHitRateVal").textContent = `${data.cache_stats.hit_rate_percent}%`;
-          }
           renderExecutionStream(out.results);
           renderGanttTimeline(out.results);
           fetchTelemetry();
           fetchActivityHistory();
-
-          const hasCache = out.results && out.results.some(r => r.cache_hit);
-          if (hasCache) {
-            soundSystem.playCacheHit();
-            setTimeout(() => soundSystem.playSuccess(), 220);
-          } else {
-            soundSystem.playSuccess();
-          }
+          soundSystem.playSuccess();
 
           showToast(`Completed ${out.jobs_count} prioritized apps in ${out.total_completion_time_seconds.toFixed(3)}s!`, "success");
         }
@@ -835,7 +919,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // -------------------------------------------------------------
-  // LIVE ACTIVITY FEED (USER-REQUESTED SECTION)
+  // LIVE ACTIVITY FEED
   // -------------------------------------------------------------
   const fetchActivityHistory = async () => {
     try {
@@ -858,7 +942,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (state.activityFilter === "high") items = items.filter(r => r.priority === 3);
     else if (state.activityFilter === "normal") items = items.filter(r => r.priority === 2);
     else if (state.activityFilter === "batch") items = items.filter(r => r.priority === 1);
-    else if (state.activityFilter === "cache") items = items.filter(r => r.cache_hit);
 
     if (state.searchFilter) {
       const q = state.searchFilter.toLowerCase();
@@ -910,13 +993,13 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
             <div>
               <div class="text-[10px] text-slate-400">Duration</div>
-              <div class="text-xs font-mono font-extrabold ${r.cache_hit ? 'text-emerald-600' : 'text-slate-800'}">
+              <div class="text-xs font-mono font-extrabold text-slate-800">
                 ${Number(r.duration_seconds).toFixed(4)}s
               </div>
             </div>
             <div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.cache_hit ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
-                ${r.cache_hit ? 'CACHED' : 'COMPUTED'}
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                COMPLETED
               </span>
             </div>
           </div>
@@ -976,7 +1059,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // -------------------------------------------------------------
-  // SETTINGS CONFIGURATION (USER-REQUESTED SECTION)
+  // SETTINGS CONFIGURATION
   // -------------------------------------------------------------
   const loadSettingsToUI = async () => {
     try {
@@ -987,10 +1070,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if ($("inputAgingRate")) $("inputAgingRate").value = s.aging_rate;
         if ($("displayAgingRate")) $("displayAgingRate").textContent = s.aging_rate;
         if ($("selectDefaultConcurrency")) $("selectDefaultConcurrency").value = s.default_concurrency;
-        if ($("selectDefaultRepetitions")) $("selectDefaultRepetitions").value = s.default_repetitions;
         state.agingRate = parseFloat(s.aging_rate) || 0.5;
         state.concurrencyWorkers = parseInt(s.default_concurrency) || 2;
-        state.defaultRepetitions = parseInt(s.default_repetitions) || 3;
         if ($("toggleAgingBtn") && state.enableAging) {
           $("toggleAgingBtn").textContent = `Aging: ON (α = ${state.agingRate})`;
         }
@@ -1014,8 +1095,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $("saveGlobalSettingsBtn").addEventListener("click", async () => {
       const agingRate = parseFloat($("inputAgingRate").value) || 0.5;
       const concurrency = parseInt($("selectDefaultConcurrency").value) || 2;
-      const repetitions = parseInt($("selectDefaultRepetitions").value) || 3;
-      const useCache = $("checkboxGlobalCache") ? $("checkboxGlobalCache").checked : true;
 
       try {
         await fetch("/api/settings", {
@@ -1024,14 +1103,14 @@ document.addEventListener("DOMContentLoaded", () => {
           body: JSON.stringify({
             aging_rate: agingRate,
             default_concurrency: concurrency,
-            default_repetitions: repetitions,
             theme: state.theme || "light"
           })
         });
         state.agingRate = agingRate;
         state.concurrencyWorkers = concurrency;
-        state.defaultRepetitions = repetitions;
-        state.useCache = useCache;
+        if ($("toggleAgingBtn") && state.enableAging) {
+          $("toggleAgingBtn").textContent = `Aging: ON (α = ${state.agingRate})`;
+        }
         showToast("System & scheduler settings applied successfully!", "success");
       } catch (err) {
         showToast("Error saving settings", "error");
@@ -1039,13 +1118,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  if ($("settingsPurgeCacheBtn")) {
-    $("settingsPurgeCacheBtn").addEventListener("click", async () => {
-      soundSystem.playAlert();
-      await fetch("/api/cache/clear", { method: "POST" });
-      showToast("Memoization cache purged", "success");
-      fetchTelemetry();
-    });
+  if ($("settingsSafetyModalBtn")) {
+    $("settingsSafetyModalBtn").addEventListener("click", () => openModal($("boundariesModal")));
   }
 
   if ($("settingsClearHistoryBtn")) {
@@ -1064,11 +1138,10 @@ document.addEventListener("DOMContentLoaded", () => {
       soundSystem.playAlert();
       await fetch("/api/apps/reset", { method: "POST" });
       await fetch("/api/activity/clear", { method: "POST" });
-      await fetch("/api/cache/clear", { method: "POST" });
       await fetch("/api/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ aging_rate: 0.5, default_concurrency: 2, default_repetitions: 3, theme: "light" })
+        body: JSON.stringify({ aging_rate: 0.5, default_concurrency: 2, theme: "light" })
       });
       applyTheme("light");
       loadSettingsToUI();
@@ -1266,7 +1339,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data || data.status !== "success" || !data.telemetry) return;
     const t = data.telemetry;
     state.telemetry = t;
-    state.cacheStats = data.cache || state.cacheStats;
 
     const totalCpu = Number(t.cpu_percent || 0);
     const bgCpu = Number(t.cpu_background_percent != null ? t.cpu_background_percent : totalCpu);
@@ -1277,6 +1349,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if ($("statMemoryUsed")) {
       $("statMemoryUsed").innerHTML = `${t.memory_used_gb}<span class="text-xs font-semibold text-slate-500 ml-0.5">/${t.memory_total_gb}GB</span>`;
+    }
+    if ($("kpiLiveCpuVal")) {
+      $("kpiLiveCpuVal").innerHTML = `${totalCpu.toFixed(1)}<span class="text-xs font-semibold text-slate-500 ml-0.5 font-sans">%</span>`;
+    }
+    if ($("kpiBgCpuBadge")) {
+      $("kpiBgCpuBadge").textContent = `BG: ${bgCpu.toFixed(1)}%`;
     }
 
     // Overview CPU & Background Usage Strip
@@ -1332,13 +1410,6 @@ document.addEventListener("DOMContentLoaded", () => {
         $("memPressureBadge").className = "px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-700";
         if ($("memPressureVal")) $("memPressureVal").textContent = "No page swapping";
       }
-    }
-
-    if (data.cache) {
-      if ($("statCacheHits")) {
-        $("statCacheHits").innerHTML = `${data.cache.hits}<span class="text-xs font-semibold text-slate-500 ml-0.5">saved</span>`;
-      }
-      if ($("cacheHitRateVal")) $("cacheHitRateVal").textContent = `${data.cache.hit_rate_percent}%`;
     }
 
     drawContentionGauge(totalCpu, t.memory_percent);
@@ -1420,7 +1491,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : results;
 
     if ($("streamSummaryPill")) {
-      $("streamSummaryPill").textContent = `${results.length} verified tasks · ${results.filter(r => r.cache_hit).length} reused from cache`;
+      $("streamSummaryPill").textContent = `${results.length} executed tasks`;
     }
     if ($("queueBadgeCount")) $("queueBadgeCount").textContent = results.length;
 
@@ -1433,9 +1504,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ? "bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-400 border-blue-300 dark:border-blue-700/60" 
             : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700");
       const priLabel = isHigh ? "Priority 3 (Urgent)" : (isNormal ? "Priority 2 (Normal)" : "Priority 1 (Batch)");
-      const cacheBadge = r.cache_hit 
-        ? `<span class="inline-flex items-center space-x-1 text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-100/90 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/60 px-2 py-0.5 rounded-full text-[10px]"><i class="ph-bold ph-shield-check"></i><span>Cached 0.000s</span></span>`
-        : `<span class="inline-flex items-center space-x-1 text-slate-600 dark:text-slate-300 font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-full text-[10px]"><i class="ph-bold ph-cpu"></i><span>Computed</span></span>`;
+      const statusBadge = `<span class="inline-flex items-center space-x-1 text-slate-600 dark:text-slate-300 font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-full text-[10px]"><i class="ph-bold ph-cpu"></i><span>Executed</span></span>`;
 
       return `
         <div class="job-stream-row p-3 rounded-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md hover:bg-white dark:hover:bg-slate-900 border border-slate-200/80 dark:border-slate-800 transition-all flex items-center justify-between shadow-xs hover:shadow-md hover:-translate-y-0.5">
@@ -1452,7 +1521,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5 flex items-center space-x-2">
                 <span>Input: ${r.input}</span>
                 <span>•</span>
-                <span>SHA: <code class="text-slate-700 dark:text-slate-300 font-semibold">${r.output_checksum || 'valid'}</code></span>
+                <span>Checksum: <code class="text-slate-700 dark:text-slate-300 font-semibold">${r.output_checksum || 'valid'}</code></span>
                 <span>•</span>
                 <span>Wait: ${(Number(r.queue_wait_seconds) * 1000).toFixed(2)}ms</span>
               </div>
@@ -1460,9 +1529,9 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
 
           <div class="flex items-center space-x-3 text-right">
-            ${cacheBadge}
+            ${statusBadge}
             <div>
-              <div class="text-xs font-mono font-extrabold ${r.cache_hit ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-200'}">
+              <div class="text-xs font-mono font-extrabold text-slate-800 dark:text-slate-200">
                 ${Number(r.duration_seconds).toFixed(4)}s
               </div>
               <div class="text-[9px] text-slate-400">duration</div>
@@ -1489,6 +1558,7 @@ document.addEventListener("DOMContentLoaded", () => {
       state.searchFilter = e.target.value.trim();
       fetchRecentHistory();
       renderDetailedActivityFeed();
+      renderAppPriorityList();
     });
   }
 
@@ -1505,46 +1575,45 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // -------------------------------------------------------------
-  // Workload Execution Controller
+  // Workload Execution Controller (Minimal Policy Selector)
   // -------------------------------------------------------------
   const selectPolicy = (policy) => {
     state.activePolicy = policy;
     soundSystem.playPolicySwitch();
 
-    document.querySelectorAll(".compute-card").forEach(card => {
-      if (card.dataset.policy === policy) {
-        card.classList.add("active-card");
-        if (!card.querySelector(".active-tag")) {
-          const tag = document.createElement("div");
-          tag.className = "absolute top-2 right-3 active-tag";
-          tag.innerHTML = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-400 text-slate-900 tracking-wider animate-pulse">ACTIVE</span>`;
-          card.appendChild(tag);
+    document.querySelectorAll(".policy-option").forEach(btn => {
+      const headerRow = btn.querySelector("div");
+      const existingTag = btn.querySelector(".active-tag");
+      if (btn.dataset.policy === policy) {
+        btn.classList.add("active-policy", "border-emerald-500", "bg-emerald-50/70", "dark:bg-emerald-950/40");
+        btn.classList.remove("border-slate-200", "dark:border-slate-800", "bg-white/80", "dark:bg-slate-900/70");
+        if (!existingTag && headerRow) {
+          const tag = document.createElement("span");
+          tag.className = "active-tag text-[10px] font-bold text-emerald-700 dark:text-emerald-400";
+          tag.textContent = "Active";
+          headerRow.appendChild(tag);
         }
       } else {
-        card.classList.remove("active-card");
-        const existingTag = card.querySelector(".active-tag");
+        btn.classList.remove("active-policy", "border-emerald-500", "bg-emerald-50/70", "dark:bg-emerald-950/40");
+        btn.classList.add("border-slate-200", "dark:border-slate-800", "bg-white/80", "dark:bg-slate-900/70");
         if (existingTag) existingTag.remove();
       }
     });
 
     if (policy === "FIFO") {
       state.concurrencyWorkers = 1;
-      state.useCache = false;
     } else if (policy === "PRIORITY") {
       state.concurrencyWorkers = 2;
-      state.useCache = true;
     } else if (policy === "ADAPTIVE") {
       state.concurrencyWorkers = 4;
-      state.useCache = true;
     } else if (policy === "SJF") {
       state.concurrencyWorkers = 2;
-      state.useCache = true;
     }
 
     runActiveWorkload();
   };
 
-  document.querySelectorAll(".compute-card").forEach(el => {
+  document.querySelectorAll(".policy-option").forEach(el => {
     el.addEventListener("click", () => {
       const pol = el.dataset.policy;
       if (pol) selectPolicy(pol);
@@ -1559,7 +1628,6 @@ document.addEventListener("DOMContentLoaded", () => {
         body: JSON.stringify({
           workload_type: state.activeWorkload,
           strategy: state.activePolicy,
-          use_cache: state.useCache,
           workers: state.concurrencyWorkers,
           enable_aging: state.enableAging,
           aging_rate: state.agingRate
@@ -1572,23 +1640,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if ($("statTotalDuration")) $("statTotalDuration").innerHTML = `${out.total_completion_time_seconds.toFixed(3)}<span class="text-xs font-semibold text-slate-500 ml-0.5">s</span>`;
         if ($("statHighPriWait")) $("statHighPriWait").innerHTML = `${out.high_priority_avg_response_seconds.toFixed(3)}<span class="text-xs font-semibold text-slate-500 ml-0.5">s</span>`;
         if ($("workloadFlowOpsCount")) $("workloadFlowOpsCount").textContent = `${out.jobs_count} Controlled Tasks`;
-        if (data.cache_stats) {
-          if ($("statCacheHits")) $("statCacheHits").innerHTML = `${data.cache_stats.hits}<span class="text-xs font-semibold text-slate-500 ml-0.5">saved</span>`;
-          if ($("cacheHitRateVal")) $("cacheHitRateVal").textContent = `${data.cache_stats.hit_rate_percent}%`;
-        }
 
         renderExecutionStream(out.results);
         renderGanttTimeline(out.results);
         fetchTelemetry();
         fetchActivityHistory();
-
-        const hasCache = out.results && out.results.some(r => r.cache_hit);
-        if (hasCache) {
-          soundSystem.playCacheHit();
-          setTimeout(() => soundSystem.playSuccess(), 220);
-        } else {
-          soundSystem.playSuccess();
-        }
+        soundSystem.playSuccess();
       }
     } catch (err) {
       console.error("Run single error:", err);
@@ -1627,247 +1684,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // -------------------------------------------------------------
-  // Benchmark Comparison Chart (With Safe Fallback)
-  // -------------------------------------------------------------
-  const initBenchmarkChart = () => {
-    const canvas = $("benchmarkComparisonChart");
-    if (!canvas) return;
-
-    if (typeof Chart !== "undefined") {
-      try {
-        const ctx = canvas.getContext("2d");
-        state.benchmarkChart = new Chart(ctx, {
-          type: "bar",
-          data: {
-            labels: ["FIFO Base", "Priority", "Priority+Cache", "Adaptive", "SJF"],
-            datasets: [{
-              label: "Median Duration (s)",
-              data: [0.32, 0.21, 0.16, 0.17, 0.18],
-              backgroundColor: ["#0f172a", "#3b82f6", "#10b981", "#f59e0b", "#a855f7"],
-              borderRadius: 8,
-              borderSkipped: false
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (item) => `Median: ${item.raw}s`
-                }
-              }
-            },
-            scales: {
-              x: { grid: { display: false }, ticks: { font: { size: 10 }, color: "#64748b" } },
-              y: { beginAtZero: true, grid: { color: "rgba(226, 232, 240, 0.6)" }, ticks: { font: { size: 9 }, color: "#94a3b8" } }
-            }
-          }
-        });
-      } catch (err) {
-        renderChartFallback(["FIFO Base", "Priority", "Priority+Cache", "Adaptive", "SJF"], [0.32, 0.21, 0.16, 0.17, 0.18]);
-      }
-    } else {
-      renderChartFallback(["FIFO Base", "Priority", "Priority+Cache", "Adaptive", "SJF"], [0.32, 0.21, 0.16, 0.17, 0.18]);
-    }
-  };
-
-  const renderChartFallback = (labels, values) => {
-    const fallback = $("chartFallbackContainer");
-    if (!fallback) return;
-    fallback.classList.remove("hidden");
-    const maxVal = Math.max(...values, 0.01);
-
-    fallback.innerHTML = labels.map((l, idx) => {
-      const v = values[idx];
-      const hPct = Math.round((v / maxVal) * 80);
-      return `
-        <div class="flex flex-col items-center justify-end h-full w-14">
-          <span class="text-[10px] font-mono font-bold text-slate-700 mb-1">${v}s</span>
-          <div class="w-8 rounded-t-lg bg-emerald-500" style="height: ${hPct}%;"></div>
-          <span class="text-[9px] font-semibold text-slate-500 mt-2 text-center leading-tight">${l}</span>
-        </div>
-      `;
-    }).join("");
-  };
-
-  initBenchmarkChart();
-
-  // Run Benchmark Suite
-  const runBenchmarkSuite = async () => {
-    const quickBtn = $("quickRunSuiteBtn");
-    const fullBtn = $("runFullBenchmarkSuiteBtn");
-    const repsSelect = $("benchmarkRepetitionsSelect");
-    const reps = repsSelect ? parseInt(repsSelect.value) : 3;
-
-    if (quickBtn) quickBtn.innerHTML = `<i class="ph-bold ph-spinner animate-spin text-emerald-600"></i><span>Benchmarking...</span>`;
-    if (fullBtn) fullBtn.innerHTML = `<i class="ph-bold ph-spinner animate-spin"></i><span>Running ${reps} Reps...</span>`;
-    showToast(`Executing comparative benchmark suite (${reps} repetitions)...`, "info");
-
-    try {
-      const res = await fetch("/api/run-suite", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          workload_type: state.activeWorkload,
-          repetitions: reps,
-          enable_aging: state.enableAging
-        })
-      });
-
-      const data = await res.json();
-      if (data.status === "success") {
-        const summary = data.suite.summary;
-        const labels = summary.map(s => s.strategy_label);
-        const durations = summary.map(s => s.median_duration_seconds);
-        
-        // Update Chart
-        if (state.benchmarkChart && state.benchmarkChart.data) {
-          state.benchmarkChart.data.labels = labels;
-          state.benchmarkChart.data.datasets[0].data = durations;
-          state.benchmarkChart.update();
-        } else {
-          renderChartFallback(labels, durations);
-        }
-
-        // Update Benchmark Summary Table
-        const tbody = $("suiteSummaryTbody");
-        if (tbody) {
-          tbody.innerHTML = summary.map(s => {
-            const isWinner = s.strategy_label.includes("Cache") || s.strategy_label.includes("Adaptive");
-            return `
-              <tr class="${isWinner ? 'bg-emerald-50/40 font-semibold' : ''}">
-                <td class="px-3 py-2 text-slate-900 font-bold">${s.strategy_label}</td>
-                <td class="px-3 py-2">${s.workers}</td>
-                <td class="px-3 py-2">${s.use_cache ? '<span class="text-emerald-700 font-bold">YES</span>' : '<span class="text-slate-400">NO</span>'}</td>
-                <td class="px-3 py-2 text-emerald-800 font-bold">${s.median_duration_seconds.toFixed(4)}s</td>
-                <td class="px-3 py-2 text-slate-500">${s.spread_seconds.toFixed(4)}s</td>
-                <td class="px-3 py-2">${s.median_high_pri_response_seconds.toFixed(4)}s</td>
-                <td class="px-3 py-2 font-bold ${s.improvement_total_percent > 0 ? 'text-emerald-600' : 'text-slate-500'}">
-                  ${s.improvement_total_percent > 0 ? '+' : ''}${s.improvement_total_percent}%
-                </td>
-                <td class="px-3 py-2 font-bold ${s.improvement_high_pri_percent > 0 ? 'text-emerald-600' : 'text-slate-500'}">
-                  ${s.improvement_high_pri_percent > 0 ? '-' : ''}${s.improvement_high_pri_percent}%
-                </td>
-              </tr>
-            `;
-          }).join("");
-        }
-
-        const priCacheItem = summary.find(s => s.strategy_label.includes("Cache")) || summary[2];
-        if (priCacheItem) {
-          if ($("timeImprovementVal") && priCacheItem.improvement_total_percent) {
-            $("timeImprovementVal").textContent = `+${priCacheItem.improvement_total_percent}%`;
-          }
-          if ($("highPriImprovementVal") && priCacheItem.improvement_high_pri_percent) {
-            $("highPriImprovementVal").textContent = `-${priCacheItem.improvement_high_pri_percent}%`;
-          }
-        }
-
-        renderExecutionStream(data.suite.all_logs);
-        renderGanttTimeline(data.suite.all_logs.slice(0, 10));
-        fetchTelemetry();
-        fetchActivityHistory();
-        soundSystem.playSuccess();
-        showToast("Benchmark suite complete! Summary updated.", "success");
-      }
-    } catch (err) {
-      showToast("Benchmark execution error", "error");
-    } finally {
-      if (quickBtn) quickBtn.innerHTML = `<i class="ph-bold ph-arrow-up-right text-emerald-600 text-sm"></i><span>Run Benchmark</span>`;
-      if (fullBtn) fullBtn.innerHTML = `<i class="ph-bold ph-play"></i><span>Run Experiment Suite</span>`;
-    }
-  };
-
-  if ($("quickRunSuiteBtn")) $("quickRunSuiteBtn").addEventListener("click", runBenchmarkSuite);
-  if ($("runFullBenchmarkSuiteBtn")) $("runFullBenchmarkSuiteBtn").addEventListener("click", runBenchmarkSuite);
-
-  // -------------------------------------------------------------
-  // Safe Result Cache Table Inspector
-  // -------------------------------------------------------------
-  const fetchCacheEntries = async () => {
-    try {
-      const res = await fetch("/api/cache/entries");
-      const data = await res.json();
-      if (data.status === "success") {
-        const entries = data.entries || [];
-        const summary = data.summary || {};
-
-        if ($("cacheEntriesCount")) $("cacheEntriesCount").textContent = summary.entries_count || 0;
-        if ($("cacheHitRateDetail")) $("cacheHitRateDetail").textContent = `${summary.hit_rate_percent || 0}%`;
-        if ($("cacheSavedSeconds")) $("cacheSavedSeconds").textContent = `${(summary.saved_seconds || 0).toFixed(4)}s`;
-
-        const tbody = $("cacheEntriesTbody");
-        if (tbody) {
-          if (entries.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400">Cache is currently empty. Run a workload with cache enabled.</td></tr>`;
-          } else {
-            tbody.innerHTML = entries.map(e => `
-              <tr class="hover:bg-slate-50">
-                <td class="px-3 py-2 font-bold text-slate-800">${e.key}</td>
-                <td class="px-3 py-2 text-slate-600 font-mono">${e.checksum}</td>
-                <td class="px-3 py-2 text-emerald-700 font-bold">${e.compute_duration_seconds}s</td>
-                <td class="px-3 py-2">${e.reuse_count} times</td>
-                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700">VERIFIED</span></td>
-              </tr>
-            `).join("");
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("Cache entries notice:", err);
-    }
-  };
-
-  if ($("refreshCacheTableBtn")) $("refreshCacheTableBtn").addEventListener("click", () => {
-    fetchCacheEntries();
-    showToast("Cache table refreshed", "success");
-  });
-
-  if ($("clearCacheBtn")) {
-    $("clearCacheBtn").addEventListener("click", async () => {
-      try {
-        await fetch("/api/cache/clear", { method: "POST" });
-        showToast("Memoization cache purged", "success");
-        fetchCacheEntries();
-        fetchTelemetry();
-      } catch (err) {
-        showToast("Error purging cache", "error");
-      }
+  const executeHeaderBtn = $("executeHeaderBtn");
+  if (executeHeaderBtn) {
+    executeHeaderBtn.addEventListener("click", () => {
+      showToast("Executing active priority queue...", "info");
+      runActiveWorkload();
     });
   }
-
-  // -------------------------------------------------------------
-  // Raw CSV Log Table
-  // -------------------------------------------------------------
-  const fetchRawCsvData = async () => {
-    try {
-      const res = await fetch("/api/history");
-      const data = await res.json();
-      if (data.status === "success" && data.history) {
-        const tbody = $("rawCsvTbody");
-        if (tbody) {
-          tbody.innerHTML = data.history.map(r => `
-            <tr class="hover:bg-slate-50">
-              <td class="px-3 py-2 font-bold text-slate-900">${r.job}</td>
-              <td class="px-3 py-2">${r.strategy}</td>
-              <td class="px-3 py-2">${r.priority}</td>
-              <td class="px-3 py-2">${r.input}</td>
-              <td class="px-3 py-2 font-bold ${r.cache_hit ? 'text-emerald-600' : 'text-slate-800'}">${Number(r.duration_seconds).toFixed(4)}s</td>
-              <td class="px-3 py-2 text-slate-500">${Number(r.queue_wait_seconds).toFixed(4)}s</td>
-              <td class="px-3 py-2">${Number(r.turnaround_seconds).toFixed(4)}s</td>
-              <td class="px-3 py-2 font-bold ${r.cache_hit ? 'text-emerald-600' : 'text-slate-400'}">${r.cache_hit ? 'YES (0.000s)' : 'NO'}</td>
-              <td class="px-3 py-2 text-slate-600">${r.output_checksum || '-'}</td>
-            </tr>
-          `).join("");
-        }
-      }
-    } catch (err) {
-      console.warn("CSV data notice:", err);
-    }
-  };
 
   // -------------------------------------------------------------
   // Add Custom Job Form
@@ -1902,195 +1725,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // -------------------------------------------------------------
-  // 3-Minute Viva Walkthrough Stepper
-  // -------------------------------------------------------------
-  const fetchVivaSteps = async () => {
-    try {
-      const res = await fetch("/api/viva-content");
-      const data = await res.json();
-      if (data.status === "success") {
-        state.vivaSteps = data.demo_steps || [];
-        renderVivaStep(0);
-
-        if ($("vivaQaContainer")) {
-          $("vivaQaContainer").innerHTML = (data.viva_qa || []).map((qa, i) => `
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-emerald-300 transition-colors">
-              <h4 class="text-xs font-extrabold text-slate-900 mb-1 flex items-center space-x-2">
-                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold">Q${i+1}</span>
-                <span>${qa.q}</span>
-              </h4>
-              <p class="text-xs text-slate-600 leading-relaxed pl-7">${qa.a}</p>
-            </div>
-          `).join("");
-        }
-      }
-    } catch (err) {
-      console.warn("Viva content fetch notice:", err);
-    }
-  };
-
-  const renderVivaStep = (stepIdx) => {
-    state.currentVivaStep = stepIdx;
-    const step = state.vivaSteps[stepIdx];
-    if (!step) return;
-
-    if ($("vivaStepCounter")) $("vivaStepCounter").textContent = `Step ${stepIdx + 1} of ${state.vivaSteps.length}`;
-    if ($("vivaPrevStepBtn")) $("vivaPrevStepBtn").disabled = stepIdx === 0;
-    if ($("vivaNextStepBtn")) $("vivaNextStepBtn").textContent = stepIdx === state.vivaSteps.length - 1 ? "Finish Demo" : "Execute & Next Step";
-
-    if ($("vivaStepIndicators")) {
-      $("vivaStepIndicators").innerHTML = state.vivaSteps.map((s, idx) => `
-        <div class="flex items-center space-x-1 cursor-pointer" onclick="window.jumpToVivaStep(${idx})">
-          <span class="w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${idx === stepIdx ? 'bg-indigo-600 text-white ring-2 ring-indigo-300' : (idx < stepIdx ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500')}">
-            ${idx + 1}
-          </span>
-          ${idx < state.vivaSteps.length - 1 ? '<span class="w-4 h-0.5 bg-slate-200"></span>' : ''}
-        </div>
-      `).join("");
-    }
-
-    if ($("vivaStepContent")) {
-      $("vivaStepContent").innerHTML = `
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Demonstration Stage</span>
-          <span class="text-[10px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded-md border border-slate-200">Allocated: ${step.duration}</span>
-        </div>
-        <h4 class="text-base font-extrabold text-slate-900 mb-2">${step.title}</h4>
-        <div class="p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700 leading-relaxed mb-3">
-          <strong class="text-indigo-900 block mb-1">What to Say to the Judges:</strong>
-          "${step.script}"
-        </div>
-        <div class="text-[11px] text-slate-500 flex items-center space-x-1.5">
-          <i class="ph-bold ph-gear text-emerald-600"></i>
-          <span>Automated Action: <code>${step.action}</code></span>
-        </div>
-      `;
-    }
-  };
-
-  window.jumpToVivaStep = (idx) => renderVivaStep(idx);
-
-  if ($("vivaPrevStepBtn")) {
-    $("vivaPrevStepBtn").addEventListener("click", () => {
-      if (state.currentVivaStep > 0) renderVivaStep(state.currentVivaStep - 1);
-    });
+  // Project Safety & Boundaries Modal (Relocated)
+  if ($("openBoundariesModalBtn")) {
+    $("openBoundariesModalBtn").addEventListener("click", () => openModal($("boundariesModal")));
   }
 
-  if ($("vivaNextStepBtn")) {
-    $("vivaNextStepBtn").addEventListener("click", async () => {
-      const cur = state.vivaSteps[state.currentVivaStep];
-      if (cur) {
-        if (cur.action === "run_fifo") {
-          selectPolicy("FIFO");
-        } else if (cur.action === "run_priority") {
-          selectPolicy("PRIORITY");
-        } else if (cur.action === "run_cache") {
-          state.activeWorkload = "repeated_cache";
-          if (presetSelect) presetSelect.value = "repeated_cache";
-          selectPolicy("PRIORITY");
-        } else if (cur.action === "run_adaptive") {
-          selectPolicy("ADAPTIVE");
-        } else if (cur.action === "view_summary") {
-          switchTab("tab-benchmark");
-          runBenchmarkSuite();
-        }
-      }
-
-      if (state.currentVivaStep < state.vivaSteps.length - 1) {
-        renderVivaStep(state.currentVivaStep + 1);
-      } else {
-        closeModal($("vivaWalkthroughModal"));
-        showToast("Demo walkthrough finished!", "success");
-      }
-    });
-  }
-
-  if ($("startDemoWalkthroughBtn")) {
-    $("startDemoWalkthroughBtn").addEventListener("click", () => {
-      openModal($("vivaWalkthroughModal"));
-      renderVivaStep(0);
-    });
-  }
-
-  if ($("openVivaModalBtn")) $("openVivaModalBtn").addEventListener("click", () => openModal($("vivaQaModal")));
-  if ($("openBoundariesModalBtn")) $("openBoundariesModalBtn").addEventListener("click", () => openModal($("boundariesModal")));
-
-  // -------------------------------------------------------------
-  // Appendix B Checklist
-  // -------------------------------------------------------------
-  const checklistLabels = {
-    problem_30s: "I can explain the problem in 30 seconds.",
-    problem_boundaries: "I have written down the exact problem statement and boundaries.",
-    no_admin_privileges: "The program runs on my laptop without administrator privileges.",
-    explain_concepts: "I can explain FIFO, priority, caching, and metrics in simple words.",
-    same_workload_tested: "I use the same workload for baseline and improved strategies.",
-    repeated_tests_recorded: "I have repeated tests and recorded all results, including spread.",
-    no_false_speed_claims: "I do not claim speed improvement until measurements prove it.",
-    related_work_reviewed: "I have read about existing OS schedulers and related work.",
-    novelty_honestly_stated: "I know what is new in my implementation (Adaptive Concurrency Controller).",
-    safe_demo_limits: "My demo uses safe, small workloads and never touches other apps."
-  };
-
-  const fetchChecklist = async () => {
-    try {
-      const res = await fetch("/api/checklist");
-      const data = await res.json();
-      if (data.status === "success") renderChecklist(data.checklist);
-    } catch (err) {
-      console.warn("Checklist notice:", err);
-    }
-  };
-
-  const renderChecklist = (stateMap) => {
-    let checkedCount = 0;
-    const container = $("checklistContainer");
-    if (!container) return;
-
-    container.innerHTML = Object.entries(checklistLabels).map(([k, text]) => {
-      const isChecked = stateMap[k];
-      if (isChecked) checkedCount++;
-      return `
-        <div class="checklist-item p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between cursor-pointer hover:bg-slate-100/80" onclick="window.toggleChecklistItem('${k}')">
-          <div class="flex items-center space-x-3">
-            <div class="w-5 h-5 rounded-md flex items-center justify-center ${isChecked ? 'bg-emerald-500 text-white' : 'border border-slate-300 bg-white'}">
-              ${isChecked ? '<i class="ph-bold ph-check text-xs"></i>' : ''}
-            </div>
-            <span class="text-xs font-semibold ${isChecked ? 'text-slate-800' : 'text-slate-400 line-through'}">${text}</span>
-          </div>
-          <span class="text-[10px] font-bold ${isChecked ? 'text-emerald-600' : 'text-slate-400'}">${isChecked ? 'VERIFIED' : 'PENDING'}</span>
-        </div>
-      `;
-    }).join("");
-
-    if ($("checklistProgressText")) {
-      $("checklistProgressText").textContent = `${checkedCount}/${Object.keys(checklistLabels).length} Verified`;
-    }
-  };
-
-  window.toggleChecklistItem = async (key) => {
-    try {
-      const res = await fetch("/api/checklist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key })
-      });
-      const data = await res.json();
-      if (data.status === "success") renderChecklist(data.checklist);
-    } catch (err) {
-      console.warn("Checklist toggle notice:", err);
-    }
-  };
-
-  if ($("openChecklistModalBtn")) {
-    $("openChecklistModalBtn").addEventListener("click", () => {
-      openModal($("checklistModal"));
-      fetchChecklist();
-    });
+  // Populate Local Agent URL input if previously saved
+  if ($("localAgentUrlInput") && state.localAgentUrl) {
+    $("localAgentUrlInput").value = state.localAgentUrl;
   }
 
   // Load Initial Data
-  fetchVivaSteps();
   fetchRecentHistory();
   fetchAppPriorities();
   fetchActivityHistory();

@@ -201,120 +201,31 @@ body {
 }
 
 /* ----------------------------------------------------
-   4. TACTILE EMV COMPUTE PROFILE CARDS (CREDIT CARD FINISH)
+   4. MINIMAL TEXT POLICY SELECTOR
    ---------------------------------------------------- */
-.compute-card {
-  position: relative;
-  border-radius: 1.25rem;
-  padding: 1.25rem;
-  overflow: hidden;
-  user-select: none;
+.policy-option {
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.compute-card:hover {
-  transform: translateY(-5px) scale(1.015);
+.policy-option:hover {
+  transform: translateY(-1px);
 }
 
-.compute-card:active {
-  transform: scale(0.985);
+.policy-option.active-policy {
+  border-color: #10b981 !important;
+  box-shadow: 0 2px 10px -2px rgba(16, 185, 129, 0.2);
 }
 
-/* Specular Shimmer Top Reflection */
-.card-shimmer-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 52%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 100%);
-  border-top-left-radius: inherit;
-  border-top-right-radius: inherit;
-  pointer-events: none;
+.dark-theme .policy-option:not(.active-policy) {
+  background-color: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* Realistic Metallic EMV Smart Chip */
-.emv-chip {
-  width: 32px;
-  height: 24px;
-  border-radius: 5px;
-  background: linear-gradient(135deg, #d4af37 0%, #f9e8a2 35%, #aa771c 70%, #ffd700 100%);
-  border: 1px solid rgba(0,0,0,0.22);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.7), 0 1px 3px rgba(0,0,0,0.2);
-  position: relative;
-  overflow: hidden;
-}
-
-.emv-chip::before {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border: 1px solid rgba(0,0,0,0.25);
-  border-radius: 3px;
-}
-
-.emv-chip::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: rgba(0,0,0,0.25);
-}
-
-/* Card 1: Obsidian Titanium (Priority with Aging) */
-.compute-card-priority {
-  background: 
-    radial-gradient(circle at 92% 12%, rgba(16, 185, 129, 0.35) 0%, transparent 45%),
-    linear-gradient(135deg, #090e18 0%, #151f33 50%, #064e3b 100%);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #ffffff;
-  box-shadow: 
-    0 14px 30px -10px rgba(6, 78, 59, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-
-/* Card 2: Champagne Imperial Gold (Adaptive Concurrency) */
-.compute-card-adaptive {
-  background: 
-    radial-gradient(circle at 92% 12%, rgba(245, 158, 11, 0.35) 0%, transparent 45%),
-    linear-gradient(135deg, #fef9c3 0%, #fde68a 45%, #f59e0b 100%);
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  box-shadow: 
-    0 14px 30px -10px rgba(245, 158, 11, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-/* Card 3: Amethyst Cyberpunk (Shortest Job First) */
-.compute-card-sjf {
-  background: 
-    radial-gradient(circle at 92% 12%, rgba(168, 85, 247, 0.35) 0%, transparent 45%),
-    linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 45%, #a855f7 100%);
-  border: 1px solid rgba(168, 85, 247, 0.45);
-  box-shadow: 
-    0 14px 30px -10px rgba(168, 85, 247, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-/* Card 4: Mint Platinum (FIFO Baseline) */
-.compute-card-fifo {
-  background: 
-    radial-gradient(circle at 92% 12%, rgba(20, 184, 166, 0.35) 0%, transparent 45%),
-    linear-gradient(135deg, #f0fdf4 0%, #ccfbf1 45%, #99f6e4 100%);
-  border: 1px solid rgba(20, 184, 166, 0.45);
-  box-shadow: 
-    0 14px 30px -10px rgba(20, 184, 166, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-/* Active Selected Card Halo */
-.compute-card.active-card {
-  transform: translateY(-5px) scale(1.02);
-  box-shadow: 
-    0 22px 45px -10px rgba(16, 185, 129, 0.45),
-    0 0 0 2.5px #10b981 !important;
+.dark-theme .policy-option.active-policy {
+  background-color: rgba(6, 78, 59, 0.38) !important;
+  border-color: #10b981 !important;
 }
 
 /* ----------------------------------------------------

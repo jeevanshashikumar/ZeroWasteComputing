@@ -84,16 +84,14 @@
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 hide-on-collapse" id="queueBadgeCount">7</span>
             </button>
 
-            <!-- PRIORITY SECTION (User-requested feature) -->
             <button class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 transition-all" data-target="tab-priority">
               <div class="flex items-center space-x-3">
                 <i class="ph-bold ph-faders text-base text-emerald-600"></i>
                 <span class="hide-on-collapse font-bold text-slate-900">App Priorities</span>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500 text-white hide-on-collapse animate-pulse">SET</span>
+              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500 text-white hide-on-collapse">PC</span>
             </button>
 
-            <!-- ACTIVITY SECTION (User-requested feature) -->
             <button class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 transition-all" data-target="tab-activity">
               <div class="flex items-center space-x-3">
                 <i class="ph-bold ph-activity text-base text-blue-600"></i>
@@ -102,29 +100,12 @@
               <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse hide-on-collapse"></span>
             </button>
 
-            <!-- SCHEDULERS SECTION (User-requested feature) -->
             <button class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 transition-all" data-target="tab-schedulers">
               <div class="flex items-center space-x-3">
                 <i class="ph-bold ph-sliders-horizontal text-base text-purple-600"></i>
                 <span class="hide-on-collapse">Schedulers</span>
               </div>
               <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-purple-100 text-purple-700 hide-on-collapse">4 Modes</span>
-            </button>
-
-            <button class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 transition-all" data-target="tab-benchmark">
-              <div class="flex items-center space-x-3">
-                <i class="ph-bold ph-chart-line-up text-base text-slate-500"></i>
-                <span class="hide-on-collapse">Experiment Lab</span>
-              </div>
-              <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-blue-100 text-blue-700 hide-on-collapse">Page 12</span>
-            </button>
-
-            <button class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 transition-all" data-target="tab-cache">
-              <div class="flex items-center space-x-3">
-                <i class="ph-bold ph-database text-base text-slate-500"></i>
-                <span class="hide-on-collapse">Safe Result Cache</span>
-              </div>
-              <span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-100 text-emerald-700 hide-on-collapse">SHA-256</span>
             </button>
 
             <button class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 transition-all" data-target="tab-telemetry">
@@ -135,7 +116,6 @@
               <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse hide-on-collapse"></span>
             </button>
 
-            <!-- SETTINGS SECTION (User-requested feature) -->
             <button class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 transition-all" data-target="tab-settings">
               <div class="flex items-center space-x-3">
                 <i class="ph-bold ph-gear text-base text-slate-500"></i>
@@ -143,34 +123,16 @@
               </div>
               <i class="ph-bold ph-caret-right text-slate-400 text-xs hide-on-collapse"></i>
             </button>
-
-            <button class="nav-tab w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100/80 transition-all" data-target="tab-statements">
-              <div class="flex items-center space-x-3">
-                <i class="ph-bold ph-file-csv text-base text-slate-500"></i>
-                <span class="hide-on-collapse">CSV & Raw Data</span>
-              </div>
-              <i class="ph-bold ph-download text-slate-400 hide-on-collapse"></i>
-            </button>
           </nav>
         </div>
 
-        <!-- Academic & Hackathon Support -->
+        <!-- Project Safety & Boundaries (Relocated cleanly) -->
         <div class="mb-4 hide-on-collapse">
-          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2">Hackathon & Viva</p>
-          <div class="space-y-1">
-            <button class="w-full flex items-center space-x-3 px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors" id="openVivaModalBtn">
-              <i class="ph-bold ph-graduation-cap text-indigo-500 text-sm"></i>
-              <span>Viva Voce Q&A Cheat Sheet</span>
-            </button>
-            <button class="w-full flex items-center space-x-3 px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors" id="openChecklistModalBtn">
-              <i class="ph-bold ph-check-square-offset text-emerald-500 text-sm"></i>
-              <span>Appendix B Checklist</span>
-            </button>
-            <button class="w-full flex items-center space-x-3 px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors" id="openBoundariesModalBtn">
-              <i class="ph-bold ph-shield-check text-blue-500 text-sm"></i>
-              <span>Project Safety & Boundaries</span>
-            </button>
-          </div>
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 mb-2">System Governance</p>
+          <button class="w-full flex items-center space-x-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100/70 hover:bg-slate-200/70 border border-slate-200/60 transition-colors cursor-pointer" id="openBoundariesModalBtn">
+            <i class="ph-bold ph-shield-check text-blue-600 text-sm"></i>
+            <span>Project Safety & Boundaries</span>
+          </button>
         </div>
       </div>
 
@@ -181,11 +143,7 @@
           <i class="ph-fill ph-sparkle text-sm"></i>
         </div>
         <h4 class="text-xs font-bold text-white mb-0.5">LUMO PRO</h4>
-        <p class="text-[10px] text-emerald-200/70 mb-3 leading-relaxed">Adaptive bounded queue & safe result memoization active.</p>
-        <button id="startDemoWalkthroughBtn" class="w-full py-2 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-900 text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center space-x-1.5">
-          <i class="ph-bold ph-play text-xs"></i>
-          <span>Interactive Walkthrough</span>
-        </button>
+        <p class="text-[10px] text-emerald-200/70 leading-relaxed">Adaptive bounded queue & live system CPU monitoring active.</p>
       </div>
     </aside>
 
@@ -212,25 +170,13 @@
             <i class="ph-bold ph-sliders-horizontal text-purple-600"></i>
             <span>Schedulers</span>
           </button>
-          <button class="top-nav-tab px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5" data-target="tab-settings">
-            <i class="ph-bold ph-gear"></i>
-            <span>Settings</span>
-          </button>
-          <button class="top-nav-tab px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5" data-target="tab-benchmark">
-            <i class="ph-bold ph-chart-line-up"></i>
-            <span>Experiment Lab</span>
-          </button>
-          <button class="top-nav-tab px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5" data-target="tab-cache">
-            <i class="ph-bold ph-database"></i>
-            <span>Safe Cache</span>
-          </button>
           <button class="top-nav-tab px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5" data-target="tab-telemetry">
             <i class="ph-bold ph-gauge"></i>
             <span>Live Monitor</span>
           </button>
-          <button class="top-nav-tab px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5" data-target="tab-statements">
-            <i class="ph-bold ph-file-csv"></i>
-            <span>CSV Log</span>
+          <button class="top-nav-tab px-4 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center space-x-1.5" data-target="tab-settings">
+            <i class="ph-bold ph-gear"></i>
+            <span>Settings</span>
           </button>
         </div>
 
@@ -263,12 +209,12 @@
               </div>
               <div class="p-3 space-y-2 text-xs" id="notificationList">
                 <div class="p-2 rounded-lg bg-slate-50 border border-slate-100 text-slate-700">
-                  <div class="font-bold text-[11px] text-slate-900">App Priority Manager Active</div>
-                  <div class="text-[10px] text-slate-500 mt-0.5">Customize priority for VS Code, Browser, Notes, and Backups.</div>
+                  <div class="font-bold text-[11px] text-slate-900">PC Software Priority Ready</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">Scan running & installed PC applications to assign priority.</div>
                 </div>
                 <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-800">
-                  <div class="font-bold text-[11px] text-emerald-900">Safe Cache Ready</div>
-                  <div class="text-[10px] text-emerald-700 mt-0.5">Pure SHA-256 key memoization active.</div>
+                  <div class="font-bold text-[11px] text-emerald-900">Background CPU Telemetry Active</div>
+                  <div class="text-[10px] text-emerald-700 mt-0.5">Sampling total CPU, background load & RAM headroom.</div>
                 </div>
               </div>
             </div>
@@ -300,9 +246,9 @@
             <i class="ph-bold ph-file-zip text-emerald-400 text-sm"></i>
             <span>Download All (.zip)</span>
           </a>
-          <button id="quickRunSuiteBtn" class="btn-primary-shimmer px-5 py-2.5 rounded-full text-white text-xs font-extrabold shadow-md transition-all flex items-center space-x-2">
-            <i class="ph-bold ph-lightning text-white text-sm"></i>
-            <span>Run Benchmark</span>
+          <button id="executeHeaderBtn" class="btn-primary-shimmer px-5 py-2.5 rounded-full text-white text-xs font-extrabold shadow-md transition-all flex items-center space-x-2 cursor-pointer">
+            <i class="ph-bold ph-play text-white text-sm"></i>
+            <span>Run Queue</span>
           </button>
           <button id="openAddJobModalBtn" class="px-5 py-2.5 rounded-full bg-white/90 hover:bg-white text-slate-800 text-xs font-bold shadow-sm border border-slate-200/90 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 hover:shadow-md transition-all flex items-center space-x-2">
             <i class="ph-bold ph-plus text-xs text-emerald-600"></i>
@@ -316,12 +262,12 @@
            ======================================================== -->
       <section id="tab-overview" class="tab-pane active space-y-7">
         
-        <!-- COMPUTE PROFILE CARDS -->
+        <!-- ACTIVE COMPUTE PROFILES (Minimal Text Selector) -->
         <div>
           <div class="flex items-center justify-between mb-3 px-1">
             <div class="flex items-center space-x-2">
               <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Active Compute Profiles</span>
-              <span class="text-[10px] text-slate-400">(Click card to switch active scheduler policy)</span>
+              <span class="text-[10px] text-slate-400">(Click policy to switch active scheduler)</span>
             </div>
             <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex items-center space-x-1">
               <span>Adaptive Engine:</span>
@@ -329,107 +275,35 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="cardsDeckContainer">
-            
-            <!-- CARD 1: Priority + Cache (Default Active) -->
-            <div class="compute-card compute-card-priority active-card relative rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:-translate-y-1" data-policy="PRIORITY">
-              <div class="card-shimmer-overlay"></div>
-              <div class="flex justify-between items-start mb-4">
-                <div class="flex items-center space-x-2">
-                  <div class="emv-chip"></div>
-                  <i class="ph-bold ph-wifi-high rotate-90 text-sm opacity-60 text-slate-300"></i>
-                </div>
-                <div class="flex items-center space-x-1.5">
-                  <span class="text-xs font-bold text-emerald-400 tracking-wide">Priority + Cache</span>
-                  <i class="ph-fill ph-shield-check text-emerald-400 text-lg"></i>
-                </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" id="cardsDeckContainer">
+            <button type="button" class="policy-option active-policy text-left px-4 py-3 rounded-xl border border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 transition-all cursor-pointer" data-policy="PRIORITY">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900 dark:text-slate-100">Priority-Aware</span>
+                <span class="active-tag text-[10px] font-bold text-emerald-700 dark:text-emerald-400">Active</span>
               </div>
-              <div class="mb-3">
-                <span class="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Turnaround Gain</span>
-                <span class="text-2xl font-extrabold text-white tracking-tight" id="highPriImprovementVal">-90.1%</span>
-              </div>
-              <div class="text-[10px] font-mono tracking-widest text-slate-400/80 mb-3">••••  ••••  ••••  0012</div>
-              <div class="flex justify-between items-end text-[11px] text-slate-300 border-t border-slate-700/60 pt-2.5">
-                <span>Aging α = 0.5 · 2 Workers</span>
-                <span class="font-mono font-bold text-emerald-400">Page 12</span>
-              </div>
-              <div class="absolute top-2.5 right-3 active-tag">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-400 text-slate-950 tracking-wider shadow-sm animate-pulse">ACTIVE</span>
-              </div>
-            </div>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">2 Workers · Aging protected</span>
+            </button>
 
-            <!-- CARD 2: Adaptive Dynamic -->
-            <div class="compute-card compute-card-adaptive relative rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:-translate-y-1" data-policy="ADAPTIVE">
-              <div class="card-shimmer-overlay"></div>
-              <div class="flex justify-between items-start mb-4">
-                <div class="flex items-center space-x-2">
-                  <div class="emv-chip"></div>
-                  <i class="ph-bold ph-wifi-high rotate-90 text-sm opacity-60 text-amber-900"></i>
-                </div>
-                <div class="flex items-center space-x-1.5">
-                  <span class="text-xs font-bold text-amber-950 tracking-wide">Adaptive Dynamic</span>
-                  <i class="ph-fill ph-gauge text-amber-900 text-lg"></i>
-                </div>
+            <button type="button" class="policy-option text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer" data-policy="ADAPTIVE">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900 dark:text-slate-100">Adaptive Dynamic</span>
               </div>
-              <div class="mb-3">
-                <span class="text-[10px] uppercase tracking-wider text-amber-900/80 block font-semibold">Total Time Gain</span>
-                <span class="text-2xl font-extrabold text-amber-950 tracking-tight" id="timeImprovementVal">+49.6%</span>
-              </div>
-              <div class="text-[10px] font-mono tracking-widest text-amber-900/60 mb-3">••••  ••••  ••••  0006</div>
-              <div class="flex justify-between items-end text-[11px] text-amber-950/80 border-t border-amber-300/60 pt-2.5">
-                <span>RAM & CPU Throttle</span>
-                <span class="font-mono font-bold text-amber-900">Page 6</span>
-              </div>
-            </div>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">Auto CPU & RAM throttling</span>
+            </button>
 
-            <!-- CARD 3: Shortest Job First (SJF) -->
-            <div class="compute-card compute-card-sjf relative rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:-translate-y-1" data-policy="SJF">
-              <div class="card-shimmer-overlay"></div>
-              <div class="flex justify-between items-start mb-4">
-                <div class="flex items-center space-x-2">
-                  <div class="emv-chip"></div>
-                  <i class="ph-bold ph-wifi-high rotate-90 text-sm opacity-60 text-purple-900"></i>
-                </div>
-                <div class="flex items-center space-x-1.5">
-                  <span class="text-xs font-bold text-purple-950 tracking-wide">Shortest Job First</span>
-                  <i class="ph-fill ph-lightning text-purple-900 text-lg"></i>
-                </div>
+            <button type="button" class="policy-option text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer" data-policy="SJF">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900 dark:text-slate-100">Shortest Job First</span>
               </div>
-              <div class="mb-3">
-                <span class="text-[10px] uppercase tracking-wider text-purple-900/80 block font-semibold">Queue Optimization</span>
-                <span class="text-2xl font-extrabold text-purple-950 tracking-tight">Min Latency</span>
-              </div>
-              <div class="text-[10px] font-mono tracking-widest text-purple-900/60 mb-3">••••  ••••  ••••  1337</div>
-              <div class="flex justify-between items-end text-[11px] text-purple-950/80 border-t border-purple-300/60 pt-2.5">
-                <span>Smallest Burst First</span>
-                <span class="font-mono font-bold text-purple-900">Greedy</span>
-              </div>
-            </div>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">Min average queue latency</span>
+            </button>
 
-            <!-- CARD 4: FIFO Baseline -->
-            <div class="compute-card compute-card-fifo relative rounded-2xl p-5 cursor-pointer transition-all duration-300 hover:-translate-y-1" data-policy="FIFO">
-              <div class="card-shimmer-overlay"></div>
-              <div class="flex justify-between items-start mb-4">
-                <div class="flex items-center space-x-2">
-                  <div class="emv-chip"></div>
-                  <i class="ph-bold ph-wifi-high rotate-90 text-sm opacity-60 text-teal-900"></i>
-                </div>
-                <div class="flex items-center space-x-1.5">
-                  <span class="text-xs font-bold text-teal-950 tracking-wide">FIFO Baseline</span>
-                  <i class="ph-bold ph-queue text-teal-900 text-lg"></i>
-                </div>
+            <button type="button" class="policy-option text-left px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:border-slate-300 dark:hover:border-slate-700 transition-all cursor-pointer" data-policy="FIFO">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900 dark:text-slate-100">FIFO Baseline</span>
               </div>
-              <div class="mb-3">
-                <span class="text-[10px] uppercase tracking-wider text-teal-900/80 block font-semibold">Queue Discipline</span>
-                <span class="text-2xl font-extrabold text-teal-950 tracking-tight">1.00x Base</span>
-              </div>
-              <div class="text-[10px] font-mono tracking-widest text-teal-900/60 mb-3">••••  ••••  ••••  0001</div>
-              <div class="flex justify-between items-end text-[11px] text-teal-950/80 border-t border-teal-200/60 pt-2.5">
-                <span>Unmanaged · 1-Worker</span>
-                <span class="font-mono font-bold text-teal-900">Base</span>
-              </div>
-            </div>
-
+              <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">1 Worker · Sequential order</span>
+            </button>
           </div>
         </div>
 
@@ -454,8 +328,8 @@
             </div>
             <div class="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight font-mono" id="statHighPriWait">0.028<span class="text-xs font-semibold text-slate-500 ml-0.5 font-sans">s</span></div>
             <div class="flex items-center space-x-1.5 mt-2">
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">-90.1%</span>
-              <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Latency drop</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">Prioritized</span>
+              <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Urgent response</span>
             </div>
           </div>
 
@@ -472,13 +346,13 @@
 
           <div class="kpi-glass-tile">
             <div class="flex justify-between items-center mb-1">
-              <span class="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider block">Safe Memo Hits</span>
-              <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 font-mono" id="cacheHitRateVal">42.8%</span>
+              <span class="text-[10px] font-bold text-slate-400 dark:text-slate-400 uppercase tracking-wider block">Live CPU Usage</span>
+              <span class="text-[10px] font-bold text-blue-600 dark:text-blue-400 font-mono" id="kpiBgCpuBadge">BG: --%</span>
             </div>
-            <div class="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight font-mono" id="statCacheHits">3<span class="text-xs font-semibold text-slate-500 ml-0.5 font-sans">saved</span></div>
+            <div class="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight font-mono" id="kpiLiveCpuVal">--<span class="text-xs font-semibold text-slate-500 ml-0.5 font-sans">%</span></div>
             <div class="flex items-center space-x-1.5 mt-2">
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400">SHA-256</span>
-              <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">Zero recalculation</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-400">REAL-TIME</span>
+              <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">OS &amp; background load</span>
             </div>
           </div>
         </div>
@@ -556,7 +430,6 @@
               <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-md bg-gradient-to-r from-emerald-500 to-emerald-600 shadow-xs"></span><span class="font-semibold text-slate-600 dark:text-slate-300">High Pri (3)</span></span>
               <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-md bg-gradient-to-r from-blue-500 to-blue-600 shadow-xs"></span><span class="font-semibold text-slate-600 dark:text-slate-300">Normal (2)</span></span>
               <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-md bg-gradient-to-r from-slate-500 to-slate-600 shadow-xs"></span><span class="font-semibold text-slate-600 dark:text-slate-300">Batch (1)</span></span>
-              <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-md bg-gradient-to-r from-amber-400 to-amber-500 shadow-xs"></span><span class="font-semibold text-slate-600 dark:text-slate-300">Cache Hit</span></span>
             </div>
           </div>
           <div id="ganttRowsContainer" class="space-y-2.5 py-1">
@@ -570,9 +443,8 @@
             <div class="flex items-center space-x-3">
               <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">Active Workload Preset:</span>
               <select id="workloadPresetSelect" class="bg-slate-100 text-xs font-semibold rounded-xl px-3 py-1.5 border border-slate-200 outline-none focus:ring-2 focus:ring-emerald-400">
-                <option value="mixed">Mixed Priorities (Page 12)</option>
-                <option value="data_science">Data Science & Media (Matrix & Convolve)</option>
-                <option value="repeated_cache">Repeated Deterministic (Safe Cache Test)</option>
+                <option value="mixed">Mixed Priorities</option>
+                <option value="data_science">Data Science &amp; Media (Matrix &amp; Convolve)</option>
                 <option value="mostly_small">Mostly Small Jobs (Overhead Test)</option>
                 <option value="contention_stress">Contention Stress (Bounded Pool)</option>
                 <option value="custom">Custom Queue</option>
@@ -580,14 +452,14 @@
             </div>
             <div class="flex items-center space-x-3">
               <button id="toggleAgingBtn" class="text-xs font-bold text-emerald-700 hover:underline">Aging: ON (α = 0.5)</button>
-              <button id="executePresetNowBtn" class="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-xs transition-all">
+              <button id="executePresetNowBtn" class="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-xs transition-all cursor-pointer">
                 Run Single
               </button>
             </div>
           </div>
 
           <div class="flex items-center justify-between text-xs text-slate-500 mb-2 px-1">
-            <span id="streamSummaryPill">7 verified tasks · 3 reused from cache</span>
+            <span id="streamSummaryPill">Recent dispatched tasks</span>
             <span class="font-mono text-[10px]" id="workloadFlowOpsCount">7 Controlled Tasks</span>
           </div>
 
@@ -599,7 +471,7 @@
       </section>
 
       <!-- ========================================================
-           TAB 2: APPLICATION PRIORITY MANAGER (USER-REQUESTED SECTION)
+           TAB 2: PC SOFTWARE & APPLICATION PRIORITY MANAGER
            ======================================================== -->
       <section id="tab-priority" class="tab-pane space-y-6">
         <div class="p-6 rounded-2xl bg-white/80 backdrop-blur-md border border-slate-200/80 shadow-xs">
@@ -612,23 +484,41 @@
                   <i class="ph-bold ph-faders text-lg"></i>
                 </div>
                 <div>
-                  <h3 class="text-lg font-extrabold text-slate-900">Application Priority Manager</h3>
-                  <p class="text-xs text-slate-500">Designate which application workloads run first on your laptop. Eliminate turnaround latency for interactive tasks.</p>
+                  <h3 class="text-lg font-extrabold text-slate-900">PC Software &amp; Application Priority</h3>
+                  <p class="text-xs text-slate-500">Lists running and installed applications on your PC via backend scanner or local agent API.</p>
                 </div>
               </div>
             </div>
 
-            <div class="flex items-center space-x-3 flex-wrap gap-y-2">
-              <button id="openAddAppModalBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-all flex items-center space-x-1.5">
+            <div class="flex items-center space-x-2.5 flex-wrap gap-y-2">
+              <button id="rescanPcAppsBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-all flex items-center space-x-1.5 cursor-pointer">
+                <i class="ph-bold ph-arrows-clockwise text-emerald-600"></i>
+                <span>Rescan PC Software</span>
+              </button>
+              <button id="openAddAppModalBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl transition-all flex items-center space-x-1.5 cursor-pointer">
                 <i class="ph-bold ph-plus-circle text-emerald-600"></i>
-                <span>Add Custom App</span>
+                <span>Add App</span>
               </button>
-              <button id="resetAppPrioritiesBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl transition-all">
-                Reset Defaults
+              <button id="resetAppPrioritiesBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded-xl transition-all cursor-pointer">
+                Reset
               </button>
-              <button id="runPrioritizedAppsBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-md transition-all flex items-center space-x-2">
+              <button id="runPrioritizedAppsBtn" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-xl shadow-md transition-all flex items-center space-x-2 cursor-pointer">
                 <i class="ph-bold ph-play"></i>
                 <span>Execute Prioritized Apps</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PC Software Scan Mode & Local Agent Hook -->
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center space-x-2.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex-shrink-0" id="pcScanModeBadge">Live Scan</span>
+              <span class="text-xs text-slate-600" id="pcScanStatusMessage">Scanning running &amp; installed PC software...</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <input type="text" id="localAgentUrlInput" value="http://127.0.0.1:5000" placeholder="Local Agent URL (optional)" class="bg-white text-[11px] font-mono rounded-lg px-2.5 py-1.5 border border-slate-200 outline-none w-48">
+              <button id="connectLocalAgentBtn" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap">
+                Connect Local Agent
               </button>
             </div>
           </div>
@@ -640,8 +530,8 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Priority 3 (Urgent)</span>
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               </div>
-              <div class="text-xl font-extrabold text-emerald-900 mt-1" id="countPri3Apps">2 Apps</div>
-              <p class="text-[10px] text-emerald-700 mt-0.5">Dispatched first with ~0.02s response</p>
+              <div class="text-xl font-extrabold text-emerald-900 mt-1" id="countPri3Apps">0 Apps</div>
+              <p class="text-[10px] text-emerald-700 mt-0.5">Dispatched first for responsiveness</p>
             </div>
 
             <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-950">
@@ -649,7 +539,7 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700">Priority 2 (Normal)</span>
                 <span class="w-2 h-2 rounded-full bg-blue-500"></span>
               </div>
-              <div class="text-xl font-extrabold text-blue-900 mt-1" id="countPri2Apps">3 Apps</div>
+              <div class="text-xl font-extrabold text-blue-900 mt-1" id="countPri2Apps">0 Apps</div>
               <p class="text-[10px] text-blue-700 mt-0.5">Standard desktop productivity</p>
             </div>
 
@@ -658,23 +548,30 @@
                 <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Priority 1 (Batch)</span>
                 <span class="w-2 h-2 rounded-full bg-slate-400"></span>
               </div>
-              <div class="text-xl font-extrabold text-slate-800 mt-1" id="countPri1Apps">3 Apps</div>
+              <div class="text-xl font-extrabold text-slate-800 mt-1" id="countPri1Apps">0 Apps</div>
               <p class="text-[10px] text-slate-500 mt-0.5">Background slots · Aging protected</p>
             </div>
 
             <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-950">
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-purple-700">Anti-Starvation Aging</span>
-                <span class="text-[10px] font-mono font-bold text-purple-700">α = 0.5</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-purple-700">Running / Installed</span>
+                <span class="text-[10px] font-mono font-bold text-purple-700" id="pcRunningCountBadge">0 Running</span>
               </div>
-              <div class="text-xl font-extrabold text-purple-900 mt-1">ACTIVE</div>
-              <p class="text-[10px] text-purple-700 mt-0.5">Prevents low-priority indefinite delay</p>
+              <div class="text-xl font-extrabold text-purple-900 mt-1" id="pcTotalSoftwareCount">0 Apps</div>
+              <p class="text-[10px] text-purple-700 mt-0.5">Active processes &amp; software inventory</p>
             </div>
           </div>
 
+          <!-- Software Filter Pills -->
+          <div class="flex items-center space-x-2 mt-5 flex-wrap gap-y-2">
+            <span class="text-xs font-semibold text-slate-500 mr-2">Show:</span>
+            <button class="app-status-pill active px-3 py-1 rounded-full text-xs font-bold bg-slate-900 text-white transition-all cursor-pointer" data-app-filter="all">All Software</button>
+            <button class="app-status-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer" data-app-filter="running">Running Now</button>
+            <button class="app-status-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer" data-app-filter="installed">Installed</button>
+          </div>
+
           <!-- Interactive Apps Priority List -->
-          <div class="mt-6">
-            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Configured Applications & Schedulable Tasks</h4>
+          <div class="mt-4">
             <div class="space-y-3" id="appPriorityListContainer">
               <!-- Dynamically populated -->
             </div>
@@ -684,7 +581,7 @@
       </section>
 
       <!-- ========================================================
-           TAB 3: LIVE ACTIVITY FEED (USER-REQUESTED SECTION)
+           TAB 3: LIVE ACTIVITY FEED
            ======================================================== -->
       <section id="tab-activity" class="tab-pane space-y-6">
         <div class="p-6 rounded-2xl bg-white/80 backdrop-blur-md border border-slate-200/80 shadow-xs">
@@ -697,13 +594,13 @@
                 </div>
                 <div>
                   <h3 class="text-lg font-extrabold text-slate-900">Task Execution Activity Feed</h3>
-                  <p class="text-xs text-slate-500">Live inspection of all dispatched tasks, turnaround latencies, and cryptographic hashes.</p>
+                  <p class="text-xs text-slate-500">Live inspection of all dispatched tasks, turnaround latencies, and worker assignments.</p>
                 </div>
               </div>
             </div>
 
             <div class="flex items-center space-x-3">
-              <button id="clearActivityLogBtn" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200 transition-all">
+              <button id="clearActivityLogBtn" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200 transition-all cursor-pointer">
                 Clear Activity Log
               </button>
             </div>
@@ -716,7 +613,6 @@
             <button class="activity-filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all" data-filter="high">Priority 3 (High)</button>
             <button class="activity-filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all" data-filter="normal">Priority 2 (Normal)</button>
             <button class="activity-filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all" data-filter="batch">Priority 1 (Batch)</button>
-            <button class="activity-filter-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all" data-filter="cache">Cache Hits</button>
           </div>
 
           <!-- Activity Log Stream -->
@@ -823,7 +719,7 @@
                 Strict unmanaged sequential arrival order. Urgent UI render tasks wait behind slow batch calculations. Used as fair baseline comparison.
               </p>
               <div class="p-3 bg-white rounded-xl border border-slate-200 font-mono text-xs text-slate-800 mb-4">
-                Standard Queue: Order = Arrival Index (No reordering, Cache OFF)
+                Standard Queue: Order = Arrival Index (Sequential baseline)
               </div>
               <button class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition-all" onclick="window.setSchedulerPolicy('FIFO')">
                 Activate FIFO Baseline
@@ -867,8 +763,8 @@
                   <i class="ph-bold ph-gear text-lg text-emerald-400"></i>
                 </div>
                 <div>
-                  <h3 class="text-lg font-extrabold text-slate-900">System & Scheduler Settings</h3>
-                  <p class="text-xs text-slate-500">Tune aging rate, worker pools, trial repetitions, and cache parameters.</p>
+                  <h3 class="text-lg font-extrabold text-slate-900">System &amp; Scheduler Settings</h3>
+                  <p class="text-xs text-slate-500">Tune aging rate, worker pools, theme, audio feedback, and safety governance.</p>
                 </div>
               </div>
             </div>
@@ -945,7 +841,7 @@
                     <label class="text-xs font-bold text-slate-900">Executive Audio Feedback</label>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700" id="currentAudioBadge">Audio Active</span>
                   </div>
-                  <p class="text-[11px] text-slate-500 mt-1">Lightweight synthesized Web Audio chimes for batch completions, SHA-256 cache hits, and tactile policy toggling (0 external assets, 0ms latency).</p>
+                  <p class="text-[11px] text-slate-500 mt-1">Lightweight synthesized Web Audio chimes for batch completions, telemetry pings, and policy switching (0 external assets, 0ms latency).</p>
                 </div>
                 <div class="flex items-center space-x-2">
                   <button id="audioEnableToggleBtn" class="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer">
@@ -969,12 +865,12 @@
                     <span class="text-[9px] text-slate-400 block mt-1">Harmonic double chime</span>
                   </button>
 
-                  <button id="testAudioCacheBtn" class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 hover:border-amber-400 text-left transition-all hover:shadow-xs group cursor-pointer">
+                  <button id="testAudioPingBtn" class="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 hover:border-amber-400 text-left transition-all hover:shadow-xs group cursor-pointer">
                     <div class="flex items-center space-x-2">
                       <div class="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center text-xs group-hover:scale-110 transition-transform">
                         <i class="ph-fill ph-lightning"></i>
                       </div>
-                      <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Cache Hit</span>
+                      <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Telemetry Ping</span>
                     </div>
                     <span class="text-[9px] text-slate-400 block mt-1">Metallic shimmer ping</span>
                   </button>
@@ -984,7 +880,7 @@
                       <div class="w-6 h-6 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center text-xs group-hover:scale-110 transition-transform">
                         <i class="ph-fill ph-faders"></i>
                       </div>
-                      <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Card Switch</span>
+                      <span class="text-xs font-bold text-slate-800 dark:text-slate-200">Policy Switch</span>
                     </div>
                     <span class="text-[9px] text-slate-400 block mt-1">Tactile mechanical click</span>
                   </button>
@@ -1023,165 +919,42 @@
               </select>
             </div>
 
-            <!-- Benchmark Repetitions -->
-            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-              <label class="text-xs font-bold text-slate-900 block mb-1">Benchmark Trial Repetitions</label>
-              <p class="text-[11px] text-slate-500 mb-3">Number of runs evaluated to calculate Medians and Spread.</p>
-              <select id="selectDefaultRepetitions" class="w-full bg-white text-xs font-semibold rounded-xl px-3 py-2.5 border border-slate-200 outline-none">
-                <option value="1">1 Trial (Quick Demo)</option>
-                <option value="3" selected>3 Trials (Standard Median)</option>
-                <option value="5">5 Trials (Strict Academic Audit)</option>
-              </select>
-            </div>
+          </div>
 
-            <!-- Safe Cache Toggle -->
-            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-              <div>
-                <label class="text-xs font-bold text-slate-900 block mb-1">Safe Result Memoization Cache</label>
-                <p class="text-[11px] text-slate-500">Reuse deterministic outputs with verified SHA-256 keys.</p>
+          <!-- Project Safety & Boundaries (Integrated cleanly inside Settings) -->
+          <div class="mt-6 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center space-x-2">
+                <i class="ph-bold ph-shield-check text-blue-600 text-lg"></i>
+                <h4 class="text-xs font-bold text-slate-900">Project Safety &amp; Boundaries</h4>
               </div>
-              <input type="checkbox" id="checkboxGlobalCache" checked class="w-5 h-5 accent-emerald-500 cursor-pointer">
+              <button type="button" id="settingsSafetyModalBtn" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">View Full Details</button>
             </div>
-
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                <strong class="block mb-1 text-emerald-950 font-bold">Included Scope</strong>
+                Application-level task scheduling, bounded concurrency, anti-starvation aging, PC software prioritization, and live CPU/memory telemetry.
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                <strong class="block mb-1 text-rose-950 font-bold">Safety Boundaries</strong>
+                No OS kernel tampering, no terminating external user applications, no registry writes, and no unverified energy claims.
+              </div>
+            </div>
           </div>
 
           <!-- Data Management Cards -->
           <div class="pt-6 border-t border-slate-200 mt-6">
-            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Data Management & Reset</h4>
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Data Management &amp; Reset</h4>
             <div class="flex items-center space-x-3 flex-wrap gap-y-2">
-              <button id="settingsPurgeCacheBtn" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200 transition-all">
-                Purge Memoization Cache
-              </button>
-              <button id="settingsClearHistoryBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all">
+              <button id="settingsClearHistoryBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-200 transition-all cursor-pointer">
                 Clear Activity Stream
               </button>
-              <button id="settingsResetAllBtn" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-all">
-                Reset All Settings & Priorities to Defaults
+              <button id="settingsResetAllBtn" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-all cursor-pointer">
+                Reset All Settings &amp; Priorities to Defaults
               </button>
             </div>
           </div>
 
-        </div>
-      </section>
-
-      <!-- ========================================================
-           TAB 6: EXPERIMENT LAB & BENCHMARK COMPARISON
-           ======================================================== -->
-      <section id="tab-benchmark" class="tab-pane space-y-6">
-        <div class="p-6 rounded-2xl bg-white/80 backdrop-blur-md border border-slate-200/80 shadow-xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
-                <i class="ph-bold ph-chart-line-up text-emerald-600"></i>
-                <span>Multi-Trial Benchmark & Statistical Comparison</span>
-              </h3>
-              <p class="text-xs text-slate-500 mt-1">
-                Evaluates FIFO Baseline vs Priority vs Safe Cache vs Adaptive vs SJF over 3 to 5 trials (reporting Medians and Spread).
-              </p>
-            </div>
-
-            <div class="flex items-center space-x-3">
-              <select id="benchmarkRepetitionsSelect" class="bg-slate-100 text-xs font-semibold rounded-xl px-3 py-2 border border-slate-200 outline-none">
-                <option value="1">1 Trial (Quick)</option>
-                <option value="3" selected>3 Trials (Standard Median)</option>
-                <option value="5">5 Trials (Strict Audit)</option>
-              </select>
-              <button id="runFullBenchmarkSuiteBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition-all flex items-center space-x-2">
-                <i class="ph-bold ph-play"></i>
-                <span>Run Experiment Suite</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Comparison Bar Chart -->
-          <div class="h-64 w-full mb-6 relative">
-            <canvas id="benchmarkComparisonChart"></canvas>
-            <div id="chartFallbackContainer" class="hidden absolute inset-0 flex items-center justify-around bg-slate-50 rounded-xl p-4"></div>
-          </div>
-
-          <!-- Detailed Statistical Table -->
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-left text-xs" id="suiteSummaryTable">
-              <thead class="bg-slate-100 font-bold text-slate-700 uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th class="px-3 py-2.5">Strategy Profile</th>
-                  <th class="px-3 py-2.5">Workers</th>
-                  <th class="px-3 py-2.5">Cache</th>
-                  <th class="px-3 py-2.5">Median Duration</th>
-                  <th class="px-3 py-2.5">Spread (Max - Min)</th>
-                  <th class="px-3 py-2.5">High-Pri Latency</th>
-                  <th class="px-3 py-2.5">Total Gain %</th>
-                  <th class="px-3 py-2.5">High-Pri Gain %</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 bg-white font-mono text-[11px]" id="suiteSummaryTbody">
-                <tr><td colspan="8" class="text-center py-6 text-slate-400">Run the benchmark suite above to populate trial data.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================================
-           TAB 7: SAFE RESULT CACHE INSPECTION
-           ======================================================== -->
-      <section id="tab-cache" class="tab-pane space-y-6">
-        <div class="p-6 rounded-2xl bg-white/80 backdrop-blur-md border border-slate-200/80 shadow-xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
-                <i class="ph-bold ph-database text-emerald-600"></i>
-                <span>Deterministic Safe Result Memoization (SHA-256)</span>
-              </h3>
-              <p class="text-xs text-slate-500 mt-1">
-                Pure functions return identical outputs for identical arguments. Safely keyed by <code>task_type:input_val</code> with sub-millisecond retrieval.
-              </p>
-            </div>
-            <div class="flex items-center space-x-3">
-              <button id="refreshCacheTableBtn" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all">
-                Refresh Entries
-              </button>
-              <button id="clearCacheBtn" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl border border-rose-200 transition-all">
-                Purge Cache
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[10px] font-bold text-slate-400 uppercase">Total Entries</span>
-              <div class="text-xl font-extrabold text-slate-900 mt-1" id="cacheEntriesCount">0</div>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[10px] font-bold text-slate-400 uppercase">Cache Hit Rate</span>
-              <div class="text-xl font-extrabold text-emerald-600 mt-1" id="cacheHitRateDetail">0%</div>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[10px] font-bold text-slate-400 uppercase">Saved CPU Duration</span>
-              <div class="text-xl font-extrabold text-slate-900 mt-1" id="cacheSavedSeconds">0.000s</div>
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <span class="text-[10px] font-bold text-slate-400 uppercase">Integrity Check</span>
-              <div class="text-xs font-bold text-emerald-700 mt-2">SHA-256 Validated</div>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead class="bg-slate-100 font-bold text-slate-700 uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th class="px-3 py-2.5">Key (task_type:input)</th>
-                  <th class="px-3 py-2.5">SHA-256 Checksum</th>
-                  <th class="px-3 py-2.5">Saved Time</th>
-                  <th class="px-3 py-2.5">Reuse Count</th>
-                  <th class="px-3 py-2.5">Status</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 bg-white font-mono text-[11px]" id="cacheEntriesTbody">
-                <tr><td colspan="5" class="text-center py-6 text-slate-400">Loading cached entries...</td></tr>
-              </tbody>
-            </table>
-          </div>
         </div>
       </section>
 
@@ -1272,52 +1045,6 @@
             <div class="h-44 relative">
               <canvas id="liveCpuChartCanvas"></canvas>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ========================================================
-           TAB 9: CSV & RAW AUDIT DATA
-           ======================================================== -->
-      <section id="tab-statements" class="tab-pane space-y-6">
-        <div class="p-6 rounded-2xl bg-white/80 backdrop-blur-md border border-slate-200/80 shadow-xs">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
-                <i class="ph-bold ph-file-csv text-emerald-600"></i>
-                <span>Audit Trail & CSV Export (Appendix A Specification)</span>
-              </h3>
-              <p class="text-xs text-slate-500 mt-1">
-                Every task execution records strategy, queue wait, duration, total turnaround, cache hit, and cryptographic hash.
-              </p>
-            </div>
-            <div class="flex items-center space-x-3">
-              <a href="/api/export-csv" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm flex items-center space-x-1.5 transition-all">
-                <i class="ph-bold ph-download-simple"></i>
-                <span>Download results.csv</span>
-              </a>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto max-h-[480px]">
-            <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead class="bg-slate-100 font-bold text-slate-700 uppercase tracking-wider text-[10px] sticky top-0">
-                <tr>
-                  <th class="px-3 py-2.5">Job Name</th>
-                  <th class="px-3 py-2.5">Strategy</th>
-                  <th class="px-3 py-2.5">Priority</th>
-                  <th class="px-3 py-2.5">Input</th>
-                  <th class="px-3 py-2.5">Duration</th>
-                  <th class="px-3 py-2.5">Queue Wait</th>
-                  <th class="px-3 py-2.5">Turnaround</th>
-                  <th class="px-3 py-2.5">Cache Hit</th>
-                  <th class="px-3 py-2.5">SHA Checksum</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 bg-white font-mono text-[11px]" id="rawCsvTbody">
-                <!-- Dynamically populated -->
-              </tbody>
-            </table>
           </div>
         </div>
       </section>
@@ -1448,7 +1175,7 @@
             <span class="text-xs font-mono font-bold text-emerald-600" id="inputParamDisplay">30</span>
           </div>
           <input type="range" id="newJobInput" min="5" max="80" value="30" class="w-full accent-emerald-500">
-          <p class="text-[10px] text-slate-400 mt-1">Identical inputs trigger safe cache reuse in microseconds.</p>
+          <p class="text-[10px] text-slate-400 mt-1">Higher workload sizes increase simulated computational effort.</p>
         </div>
 
         <div class="flex items-center space-x-3 pt-2">
@@ -1459,78 +1186,7 @@
     </div>
   </div>
 
-  <!-- 3. 3-MINUTE VIVA DEMO WALKTHROUGH MODAL -->
-  <div id="vivaWalkthroughModal" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center space-x-2.5">
-          <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
-            <i class="ph-bold ph-presentation text-base"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900 leading-tight">3-Minute Hackathon Demo Script</h3>
-            <span class="text-[10px] text-slate-400 font-mono" id="vivaStepCounter">Step 1 of 6</span>
-          </div>
-        </div>
-        <button class="close-modal text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
-      </div>
-
-      <div class="flex items-center justify-between mb-4 px-2" id="vivaStepIndicators"></div>
-      <div id="vivaStepContent" class="mb-6 p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100"></div>
-
-      <div class="flex items-center justify-between">
-        <button id="vivaPrevStepBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
-          Previous
-        </button>
-        <button id="vivaNextStepBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition-all">
-          Execute & Next Step
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. EXAMINER VIVA VOCE CHEAT SHEET MODAL -->
-  <div id="vivaQaModal" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center space-x-2.5">
-          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
-            <i class="ph-bold ph-graduation-cap text-base"></i>
-          </div>
-          <h3 class="text-base font-bold text-slate-900">Examiner Viva Voce Cheat Sheet</h3>
-        </div>
-        <button class="close-modal text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
-      </div>
-      <div class="overflow-y-auto space-y-3 pr-2 flex-1" id="vivaQaContainer"></div>
-      <div class="pt-4 border-t border-slate-200 text-right">
-        <button class="close-modal px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-md">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. APPENDIX B CHECKLIST MODAL -->
-  <div id="checklistModal" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center space-x-2.5">
-          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
-            <i class="ph-bold ph-check-square-offset text-base"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-900">Appendix B: Final Checklist</h3>
-            <span class="text-[10px] text-emerald-600 font-bold" id="checklistProgressText">10/10 Verified</span>
-          </div>
-        </div>
-        <button class="close-modal text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
-      </div>
-      <div class="overflow-y-auto space-y-2 pr-2 flex-1" id="checklistContainer"></div>
-      <div class="pt-4 border-t border-slate-200 text-right">
-        <button class="close-modal px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl shadow-md">Done</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 6. PROJECT BOUNDARIES & SAFETY MODAL -->
+  <!-- 3. PROJECT BOUNDARIES & SAFETY MODAL -->
   <div id="boundariesModal" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
@@ -1538,18 +1194,18 @@
           <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center">
             <i class="ph-bold ph-shield-check text-base"></i>
           </div>
-          <h3 class="text-base font-bold text-slate-900">Project Boundaries & Safety</h3>
+          <h3 class="text-base font-bold text-slate-900">Project Boundaries &amp; Safety</h3>
         </div>
         <button class="close-modal text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
       </div>
       <div class="space-y-4 text-xs text-slate-600 leading-relaxed">
         <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-900">
           <strong class="block mb-1 text-emerald-950 font-bold">What is Included:</strong>
-          Application-level task scheduling, bounded concurrency, anti-starvation aging, SHA-256 safe memoization, psutil hardware telemetry, and multi-run statistical comparisons.
+          Application-level task scheduling, bounded concurrency, anti-starvation aging, PC software prioritization, and live CPU &amp; background resource telemetry.
         </div>
         <div class="p-3 bg-rose-50 rounded-xl border border-rose-200 text-rose-900">
           <strong class="block mb-1 text-rose-950 font-bold">What is NOT Included (Safety Rules):</strong>
-          No OS kernel tampering, no terminating external user applications, no registry hacks, and no unverified battery-life claims without physical wattmeter hardware.
+          No OS kernel tampering, no terminating external user applications, no destructive registry modifications, and no unverified energy claims.
         </div>
       </div>
       <div class="pt-4 mt-4 border-t border-slate-200 text-right">
