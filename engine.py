@@ -148,7 +148,11 @@ def get_system_telemetry():
     disk_free = 0.0
     logical = os.cpu_count() or 2
     physical = max(1, logical // 2)
-    proc_name = platform.processor() or _read_linux_cpu_model() or platform.machine() or "Multi-Core Processor"
+    raw_proc = platform.processor() or ""
+    if raw_proc.lower() in ("", "x86_64", "amd64", "aarch64", "arm64"):
+        proc_name = _read_linux_cpu_model() or raw_proc or platform.machine() or "Multi-Core Processor"
+    else:
+        proc_name = raw_proc
 
     with _telemetry_lock:
         now_wall = time.perf_counter()
@@ -241,6 +245,8 @@ def get_system_telemetry():
             try:
                 disk_path = '/' if platform.system() != 'Windows' else 'C:\\'
                 usage = shutil.disk_usage(disk_path)
+                if usage.free == 0 and platform.system() != 'Windows' and os.path.exists('/tmp'):
+                    usage = shutil.disk_usage('/tmp')
                 disk_free = round(usage.free / (1024 ** 3), 2)
             except Exception:
                 pass
