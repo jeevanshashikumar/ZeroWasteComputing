@@ -444,31 +444,57 @@ def api_activity_clear():
 
 
 @app.route("/download-project-zip", methods=["GET"])
+@app.route("/download-pc-app", methods=["GET"])
 def download_project_zip():
-    """Download the complete project bundle as a ZIP file."""
+    """Download the clean LUMO PC installer bundle as a ZIP file."""
     import zipfile
     from pathlib import Path
 
     base_dir = Path(__file__).resolve().parent
     memory_file = io.BytesIO()
-    exclude_dirs = {"__pycache__", ".git", ".venv", "env"}
+
+    whitelist_files = [
+        "app.py",
+        "engine.py",
+        "INSTALL_AND_RUN_LUMO.bat",
+        "install_and_run_lumo.sh",
+        "README.md",
+        "templates/index.html",
+        "static/app.js",
+        "static/style.css",
+    ]
 
     with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for file_path in base_dir.rglob('*'):
-            if any(part in exclude_dirs for part in file_path.parts):
-                continue
-            if file_path.name.endswith('.zip'):
-                continue
-            if file_path.is_file():
-                arcname = file_path.relative_to(base_dir)
-                zf.write(file_path, arcname)
+        for rel in whitelist_files:
+            fp = base_dir / rel
+            if not fp.is_file() and rel.startswith("static/"):
+                fp = base_dir / "public" / rel
+            if fp.is_file():
+                zf.write(fp, f"LUMO_PC_App/{rel}")
+
+        # Include PC-complete requirements.txt (Flask + psutil for live PC scanning)
+        zf.writestr("LUMO_PC_App/requirements.txt", "Flask>=3.0.0\npsutil>=5.9.0\n")
+
+        # Include quick PC setup README inside the ZIP
+        zf.writestr(
+            "LUMO_PC_App/QUICK_START_PC.txt",
+            "LUMO - Desktop Setup Guide\n"
+            "===========================\n\n"
+            "Windows:\n"
+            "  1. Extract this entire LUMO_PC_App folder.\n"
+            "  2. Double-click INSTALL_AND_RUN_LUMO.bat\n"
+            "     (Automatically installs Flask & psutil, creates a Desktop shortcut, and opens http://127.0.0.1:5000)\n\n"
+            "macOS / Linux:\n"
+            "  1. Extract this folder and open Terminal inside it.\n"
+            "  2. Run: bash install_and_run_lumo.sh\n"
+        )
 
     memory_file.seek(0)
     return send_file(
         memory_file,
         mimetype="application/zip",
         as_attachment=True,
-        download_name="LUMO_Project_Full.zip"
+        download_name="LUMO_PC_App.zip"
     )
 
 

@@ -142,8 +142,12 @@
         <div class="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center mb-2.5 text-emerald-400">
           <i class="ph-fill ph-sparkle text-sm"></i>
         </div>
-        <h4 class="text-xs font-bold text-white mb-0.5">LUMO PRO</h4>
-        <p class="text-[10px] text-emerald-200/70 leading-relaxed">Adaptive bounded queue & live system CPU monitoring active.</p>
+        <h4 class="text-xs font-bold text-white mb-0.5">LUMO Desktop</h4>
+        <p class="text-[10px] text-emerald-200/70 mb-3 leading-relaxed">Run locally on your PC for real process scanning &amp; live CPU telemetry.</p>
+        <button id="openPcInstallModalBtn" class="w-full py-2 bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-900 text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center space-x-1.5 cursor-pointer">
+          <i class="ph-bold ph-download-simple text-xs"></i>
+          <span>Install on PC (.zip)</span>
+        </button>
       </div>
     </aside>
 
@@ -242,9 +246,9 @@
         </div>
 
         <div class="flex items-center space-x-3 flex-wrap gap-y-2">
-          <a href="/download-project-zip" id="downloadZipBtn" class="btn-dark-shimmer px-5 py-2.5 rounded-full text-white text-xs font-bold shadow-md transition-all flex items-center space-x-2">
-            <i class="ph-bold ph-file-zip text-emerald-400 text-sm"></i>
-            <span>Download All (.zip)</span>
+          <a href="/download-pc-app" download="LUMO_PC_App.zip" id="downloadZipBtn" class="btn-dark-shimmer px-5 py-2.5 rounded-full text-white text-xs font-bold shadow-md transition-all flex items-center space-x-2">
+            <i class="ph-bold ph-download-simple text-emerald-400 text-sm"></i>
+            <span>Download for PC (.zip)</span>
           </a>
           <button id="executeHeaderBtn" class="btn-primary-shimmer px-5 py-2.5 rounded-full text-white text-xs font-extrabold shadow-md transition-all flex items-center space-x-2 cursor-pointer">
             <i class="ph-bold ph-play text-white text-sm"></i>
@@ -515,7 +519,11 @@
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex-shrink-0" id="pcScanModeBadge">Live Scan</span>
               <span class="text-xs text-slate-600" id="pcScanStatusMessage">Scanning running &amp; installed PC software...</span>
             </div>
-            <div class="flex items-center space-x-2">
+            <div class="flex items-center space-x-2 flex-wrap gap-y-2">
+              <a href="/download-pc-app" download="LUMO_PC_App.zip" id="priorityDownloadPcBtn" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap flex items-center space-x-1">
+                <i class="ph-bold ph-download-simple"></i>
+                <span>Download PC App (.zip)</span>
+              </a>
               <input type="text" id="localAgentUrlInput" value="http://127.0.0.1:5000" placeholder="Local Agent URL (optional)" class="bg-white text-[11px] font-mono rounded-lg px-2.5 py-1.5 border border-slate-200 outline-none w-48">
               <button id="connectLocalAgentBtn" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap">
                 Connect Local Agent
@@ -1210,6 +1218,53 @@
       </div>
       <div class="pt-4 mt-4 border-t border-slate-200 text-right">
         <button class="close-modal px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. PC DESKTOP INSTALLER GUIDE MODAL -->
+  <div id="pcInstallModal" class="modal-backdrop fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+            <i class="ph-bold ph-desktop text-base"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Install LUMO on Your PC</h3>
+            <span class="text-[10px] text-slate-500">Enables live Windows/macOS/Linux process &amp; CPU scanning</span>
+          </div>
+        </div>
+        <button class="close-modal text-slate-400 hover:text-slate-600 text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-600">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900 block mb-1">Step 1: Download the Installer Archive</strong>
+          <p class="text-[11px] text-slate-500 mb-2.5">Download the complete lightweight desktop package (<code>LUMO_PC_App.zip</code>).</p>
+          <a href="/download-pc-app" download="LUMO_PC_App.zip" class="inline-flex items-center space-x-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all">
+            <i class="ph-bold ph-download-simple"></i>
+            <span>Download LUMO_PC_App.zip</span>
+          </a>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900 block mb-1">Step 2: Extract the Folder</strong>
+          <p class="text-[11px] text-slate-500">Right-click <code>LUMO_PC_App.zip</code> &rarr; <strong>Extract All</strong> to any folder on your PC.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <strong class="text-slate-900 block mb-1">Step 3: One-Click Install &amp; Launch</strong>
+          <p class="text-[11px] text-slate-500 mb-1.5">Inside the extracted <code>LUMO_PC_App</code> folder:</p>
+          <ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-600">
+            <li><strong>Windows:</strong> Double-click <code>INSTALL_AND_RUN_LUMO.bat</code> (auto-installs Flask &amp; psutil, adds a Desktop shortcut, and opens LUMO).</li>
+            <li><strong>macOS / Linux:</strong> Run <code>bash install_and_run_lumo.sh</code> in Terminal.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-slate-200 text-right">
+        <button class="close-modal px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl cursor-pointer">Done</button>
       </div>
     </div>
   </div>

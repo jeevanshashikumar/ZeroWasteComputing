@@ -1730,6 +1730,25 @@ document.addEventListener("DOMContentLoaded", () => {
     $("openBoundariesModalBtn").addEventListener("click", () => openModal($("boundariesModal")));
   }
 
+  // PC Desktop Installer Modal
+  if ($("openPcInstallModalBtn")) {
+    $("openPcInstallModalBtn").addEventListener("click", () => openModal($("pcInstallModal")));
+  }
+  if ($("downloadZipBtn")) {
+    $("downloadZipBtn").addEventListener("click", () => {
+      soundSystem.playSuccess();
+      showToast("Downloading LUMO_PC_App.zip...", "success");
+      setTimeout(() => openModal($("pcInstallModal")), 350);
+    });
+  }
+  if ($("priorityDownloadPcBtn")) {
+    $("priorityDownloadPcBtn").addEventListener("click", () => {
+      soundSystem.playSuccess();
+      showToast("Downloading LUMO_PC_App.zip...", "success");
+      setTimeout(() => openModal($("pcInstallModal")), 350);
+    });
+  }
+
   // Populate Local Agent URL input if previously saved
   if ($("localAgentUrlInput") && state.localAgentUrl) {
     $("localAgentUrlInput").value = state.localAgentUrl;
